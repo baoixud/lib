@@ -1,1 +1,1 @@
-**Please make an Pull Request or smth if u want completed the banana lib alot are missing**
+**Already Completed banana lib upd when im no longer sick**
