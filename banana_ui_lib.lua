@@ -1,1704 +1,3809 @@
--- while doing this idk why nousigi in here?? - bel
+-- ok completed bye 
 
-local A = {}
-A.Options = {}
-A._TitleMap = {}
+local function storeList(value, start, ...)
+    for index = 1, select("#", ...) do
+        value[start + index - 1] = (select(index, ...))
+    end
+end
+
+if getgenv().UILibLoaded and game.CoreGui:FindFirstChild("UI Library") then
+    for index, child in ipairs(game.CoreGui:GetChildren()) do
+        if string.find(child.Name, "UI Library") then
+            child:Destroy()
+        end
+    end
+end
+
+getgenv().UILibLoaded = true
+
+
+local defaultTheme = {
+    ["Logo Image"] = "rbxassetid://5009915795", -- ur can change ts
+    ["Border Color"] = Color3.fromRGB(255, 85, 85),
+    ["Click Effect Color"] = Color3.fromRGB(240, 240, 240),
+    ["Setting Icon Color"] = Color3.fromRGB(255, 110, 110),
+    ["Search Icon Color"] = Color3.fromRGB(255, 255, 255),
+    ["Search Icon Highlight Color"] = Color3.fromRGB(255, 85, 85),
+    ["GUI Text Color"] = Color3.fromRGB(235, 235, 235),
+    ["Text Color"] = Color3.fromRGB(235, 235, 235),
+    ["Placeholder Text Color"] = Color3.fromRGB(178, 178, 178),
+    ["Title Text Color"] = Color3.fromRGB(255, 85, 85),
+    ["Background Main Color"] = Color3.fromRGB(30, 30, 30),
+    ["Background 1 Color"] = Color3.fromRGB(40, 40, 40),
+    ["Background 1 Transparency"] = 1,
+    ["Background 2 Color"] = Color3.fromRGB(50, 50, 50),
+    ["Background 3 Color"] = Color3.fromRGB(60, 60, 60),
+    ["Background Image"] = "",
+    ["Page Selected Color"] = Color3.fromRGB(255, 85, 85),
+    ["Section Text Color"] = Color3.fromRGB(255, 85, 85),
+    ["Section Underline Color"] = Color3.fromRGB(255, 85, 85),
+    ["Toggle Border Color"] = Color3.fromRGB(255, 85, 85),
+    ["Toggle Checked Color"] = Color3.fromRGB(235, 235, 235),
+    ["Toggle Desc Color"] = Color3.fromRGB(185, 185, 185),
+    ["Button Color"] = Color3.fromRGB(255, 85, 85),
+    ["Label Color"] = Color3.fromRGB(255, 100, 100),
+    ["Dropdown Icon Color"] = Color3.fromRGB(235, 235, 235),
+    ["Dropdown Selected Color"] = Color3.fromRGB(255, 85, 85),
+    ["Dropdown Selected Check Color"] = Color3.fromRGB(230, 100, 100),
+    ["Textbox Highlight Color"] = Color3.fromRGB(255, 85, 85),
+    ["Box Highlight Color"] = Color3.fromRGB(255, 85, 85),
+    ["Slider Line Color"] = Color3.fromRGB(70, 70, 70),
+    ["Slider Highlight Color"] = Color3.fromRGB(255, 64, 64),
+    ["Tween Animation 1 Speed"] = 0,
+    ["Tween Animation 2 Speed"] = 0,
+    ["Tween Animation 3 Speed"] = 0,
+    ["Text Stroke Transparency"] = 0.5,
+}
+
+local alternateTheme = {
+    ["Logo Image"] = "",
+    ["Page Selected Color"] = Color3.fromRGB(255, 214, 94),
+    ["Section Underline Color"] = Color3.fromRGB(255, 200, 72),
+    ["Toggle Border Color"] = Color3.fromRGB(255, 214, 94),
+    ["Toggle Checked Color"] = Color3.fromRGB(250, 190, 50),
+    ["Button Color"] = Color3.fromRGB(255, 214, 94),
+    ["Dropdown Selected Color"] = Color3.fromRGB(255, 214, 94),
+    ["Dropdown Selected Check Color"] = Color3.fromRGB(250, 190, 50),
+    ["Textbox Highlight Color"] = Color3.fromRGB(255, 214, 94),
+    ["Box Highlight Color"] = Color3.fromRGB(255, 214, 94),
+    ["Slider Highlight Color"] = Color3.fromRGB(255, 214, 94),
+    ["Background Main Color"] = Color3.fromRGB(18, 18, 22),
+    ["Background 1 Color"] = Color3.fromRGB(28, 28, 34),
+    ["Background 1 Transparency"] = 0.25,
+    ["Background 2 Color"] = Color3.fromRGB(38, 38, 46),
+    ["Background 3 Color"] = Color3.fromRGB(48, 48, 56),
+    ["Background Image"] = "",
+    ["GUI Text Color"] = Color3.fromRGB(235, 235, 230),
+    ["Text Color"] = Color3.fromRGB(235, 235, 230),
+    ["Title Text Color"] = Color3.fromRGB(255, 214, 94),
+    ["Section Text Color"] = Color3.fromRGB(220, 220, 210),
+    ["Placeholder Text Color"] = Color3.fromRGB(170, 170, 160),
+    ["Toggle Desc Color"] = Color3.fromRGB(190, 190, 180),
+    ["Label Color"] = Color3.fromRGB(240, 240, 230),
+    ["Border Color"] = Color3.fromRGB(90, 90, 70),
+    ["Text Stroke Transparency"] = 0.85,
+    ["Setting Icon Color"] = Color3.fromRGB(220, 220, 210),
+    ["Dropdown Icon Color"] = Color3.fromRGB(220, 220, 210),
+    ["Search Icon Color"] = Color3.fromRGB(240, 240, 230),
+    ["Search Icon Highlight Color"] = Color3.fromRGB(255, 214, 94),
+    ["Click Effect Color"] = Color3.fromRGB(230, 230, 220),
+    ["Slider Line Color"] = Color3.fromRGB(80, 80, 60),
+    ["Tween Animation 1 Speed"] = 0,
+    ["Tween Animation 2 Speed"] = 0,
+    ["Tween Animation 3 Speed"] = 0,
+}
+
+local env = getgenv()
+local builtInTheme = env.T1 and defaultTheme or alternateTheme
+local theme = {}
+
+for key, value in pairs(builtInTheme) do
+    theme[key] = value
+end
+
+if type(env.UIColor) == "table" then
+    for key, value in pairs(env.UIColor) do
+        theme[key] = value
+    end
+end
+
+env.UIColor = theme
+getgenv().UIToggled = false
+local Library = {}
+local options = Library.Options
+local options2 = options or {}
+Library.Options = options2
+local titleMap = Library._TitleMap
+local titleMap2 = titleMap or {}
+Library._TitleMap = titleMap2
+
+Library.RegisterOption = function(option, onChange, entry)
+    local title = onChange.Title
+    if not title then
+        return
+    end
+    local extra = { title = title, callback = entry }
+    local pageName = onChange.Page_Name
+    local pageName2 = pageName or ""
+    extra.Page_Name = pageName2
+    local sectionName = onChange.Section_Name
+    local sectionName2 = sectionName or ""
+    extra.Section_Name = sectionName2
+    local search = onChange.Search
+    local search2 = search or false
+    extra.search = search2
+    local priority = onChange.Priority
+    local priority2 = priority or false
+    extra.priority = priority2
+    local selected = onChange.Selected
+    local selected2 = selected or false
+    extra.selected = selected2
+    local box = onChange.Box
+    local item = box or false
+    extra.box = item
+    local slider = onChange.Slider
+    local slider2 = slider or false
+    extra.slider = slider2
+    local button = onChange.Button
+    local action = button or false
+    extra.button = action
+    local textLabel = onChange.TextLabel
+    local textlabel = textLabel or false
+    extra.textlabel = textlabel
+    extra.min = onChange.Min
+    extra.max = onChange.Max
+    extra.step = onChange.Step
+    extra.list = onChange.List
+    extra.value = onChange.Default
+    extra.FunctionCreate = onChange.FunctionCreate
+
+    if onChange.Box then
+        extra.type = "box"
+    elseif onChange.Button then
+        extra.type = "button"
+    elseif onChange.TextLabel then
+        extra.type = "textlabel"
+    elseif onChange.Slider and onChange.Min and onChange.Max then
+        extra.type = "slider"
+    elseif typeof(onChange.Default) == "boolean" then
+        extra.type = "toggle"
+    elseif onChange.Slider and type(onChange.List) == "table" then
+        extra.type = "slider_dropdown"
+    elseif onChange.Priority then
+        extra.type = "priority_dropdown"
+    elseif onChange.Selected then
+        extra.type = "multi_toggle"
+    else
+        extra.type = "dropdown"
+    end
+
+    local data = {}
+
+    for index, entry in ipairs({
+        { "title", extra.title },
+        { "callback", extra.callback },
+        { "Page_Name", extra.Page_Name },
+        { "Section_Name", extra.Section_Name },
+        { "search", extra.search },
+        { "priority", extra.priority },
+        { "selected", extra.selected },
+        { "box", extra.box },
+        { "slider", extra.slider },
+        { "min", extra.min },
+        { "max", extra.max },
+        { "step", extra.step },
+        { "list", extra.list },
+        { "value", extra.value },
+        { "FunctionCreate", extra.FunctionCreate },
+        { "type", extra.type },
+    }) do
+        data[entry[1]] = entry[2]
+    end
+
+    Library.Options[title] = data
+    Library._TitleMap[title] = onChange
+    return data
+end
 
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
-local CoreGui = game:GetService("CoreGui")
 
--- ok that all
-getgenv().UIColor = {
-	["Background 1 Color"] = Color3.fromRGB(28, 28, 34),
-	["Background 1 Transparency"] = 0.25,
-	["Background 2 Color"] = Color3.fromRGB(38, 38, 46),
-	["Background 3 Color"] = Color3.fromRGB(48, 48, 56),
-	["Background Image"] = "",
-	["Background Main Color"] = Color3.fromRGB(18, 18, 22),
-	["Border Color"] = Color3.fromRGB(90, 90, 70),
-	["Box Highlight Color"] = Color3.fromRGB(255, 214, 94),
-	["Button Color"] = Color3.fromRGB(255, 214, 94),
-	["Click Effect Color"] = Color3.fromRGB(230, 230, 220),
-	["Dropdown Icon Color"] = Color3.fromRGB(220, 220, 210),
-	["Dropdown Selected Check Color"] = Color3.fromRGB(250, 190, 50),
-	["Dropdown Selected Color"] = Color3.fromRGB(255, 214, 94),
-	["GUI Text Color"] = Color3.fromRGB(235, 235, 230),
-	["Label Color"] = Color3.fromRGB(240, 240, 230),
-	["Logo Image"] = "rbxassetid://5009915795",
-	["Page Selected Color"] = Color3.fromRGB(255, 214, 94),
-	["Placeholder Text Color"] = Color3.fromRGB(170, 170, 160),
-	["Search Icon Color"] = Color3.fromRGB(240, 240, 230),
-	["Search Icon Highlight Color"] = Color3.fromRGB(255, 214, 94),
-	["Section Text Color"] = Color3.fromRGB(220, 220, 210),
-	["Section Underline Color"] = Color3.fromRGB(255, 200, 72),
-	["Setting Icon Color"] = Color3.fromRGB(220, 220, 210),
-	["Slider Highlight Color"] = Color3.fromRGB(255, 214, 94),
-	["Slider Line Color"] = Color3.fromRGB(80, 80, 60),
-	["Text Color"] = Color3.fromRGB(235, 235, 230),
-	["Text Stroke Transparency"] = 0.85,
-	["Textbox Highlight Color"] = Color3.fromRGB(255, 214, 94),
-	["Title Text Color"] = Color3.fromRGB(255, 214, 94),
-	["Toggle Border Color"] = Color3.fromRGB(255, 214, 94),
-	["Toggle Checked Color"] = Color3.fromRGB(250, 190, 50),
-	["Toggle Desc Color"] = Color3.fromRGB(190, 190, 180),
-	["Tween Animation 1 Speed"] = 0,
-	["Tween Animation 2 Speed"] = 0,
-	["Tween Animation 3 Speed"] = 0
-}
-getgenv().UIToggled = false
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-ScreenGui.Name = "Nousigi Hub GUI"
-ScreenGui.Enabled = false
+local function startDrag(value, entry)
+    local result = nil
+    local data = nil
+    local position = nil
+    local position2 = nil
+
+    value.InputBegan:Connect(function(input)
+        if
+            input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch
+        then
+            result = true
+            position = input.Position
+            position2 = entry.Position
+
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    result = false
+                end
+            end)
+        end
+    end)
+
+    value.InputChanged:Connect(function(input)
+        if
+            input.UserInputType == Enum.UserInputType.MouseMovement
+            or input.UserInputType == Enum.UserInputType.Touch
+        then
+            data = input
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if input == data and result then
+            local value = input.Position - position
+
+            if not djtmemay and cac then
+                TweenService:Create(entry, TweenInfo.new(0, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), {
+                    Position = UDim2.new(
+                        position2.X.Scale,
+                        position2.X.Offset + value.X,
+                        position2.Y.Scale,
+                        position2.Y.Offset + value.Y
+                    ),
+                }):Play()
+            elseif not djtmemay and not cac then
+                entry.Position = UDim2.new(
+                    position2.X.Scale,
+                    position2.X.Offset + value.X,
+                    position2.Y.Scale,
+                    position2.Y.Offset + value.Y
+                )
+            end
+        end
+    end)
+end
+
+local Context = { Gui = Instance.new("ScreenGui") }
+Context.Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+Context.Gui.Name = "UI Library"
+Context.Gui.Enabled = false
 getgenv().ReadyForGuiLoaded = false
-spawn(function(...)
-	task.wait()
-	task.wait()
-end)
-local ScreenGui2 = Instance.new("ScreenGui")
-ScreenGui2.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-ScreenGui2.Name = "Nousigi Hub Notification"
-local ScreenGui3 = Instance.new("ScreenGui")
-ScreenGui3.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-ScreenGui3.Name = "Nousigi Hub Btn"
-local TextButton = Instance.new("TextButton", ScreenGui3)
-TextButton.BackgroundTransparency = 1
-TextButton.Text = ""
-TextButton.AnchorPoint = Vector2.new(0, 1)
-TextButton.Size = UDim2.new(0, 50, 0, 50)
-TextButton.Position = UDim2.new(0, 15, 1, -15)
-local Frame = Instance.new("Frame", TextButton)
-Frame.AnchorPoint = Vector2.new(0, 1)
-Frame.Size = UDim2.new(0, 50, 0, 50)
-Frame.Position = UDim2.new(0, 0, 1, 0)
-Frame.Name = "dut dit"
-Frame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-Frame.BackgroundTransparency = 0.25
-local ImageLabel = Instance.new("ImageLabel", TextButton)
-ImageLabel.AnchorPoint = Vector2.new(0, 0)
-ImageLabel.Image = "rbxassetid://5009915795"
-ImageLabel.BackgroundTransparency = 1
-ImageLabel.Size = UDim2.new(0, 30, 0, 30)
-ImageLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-ImageLabel.Position = UDim2.new(0.5, 0, 0.5, 0)
-local UICorner = Instance.new("UICorner")
-UICorner.Parent = Frame
-UICorner.CornerRadius = UDim.new(1, 0)
-TextButton.InputBegan:Connect(function(input, gameProcessed)
-end)
-TextButton.InputEnded:Connect(function(input2, gameProcessed2)
-end)
-TextButton.InputChanged:Connect(function(input3, gameProcessed3)
-end)
-RunService.RenderStepped:Connect(function(deltaTime)
-end)
-TextButton.MouseButton1Click:Connect(function()
-	getgenv().UIToggled = true
-	local tween3 = TweenService:Create(ImageLabel, TweenInfo.new(0), { Size = UDim2.new(0, 40, 0, 40) })
-	tween3:Play()
-	local tween4 = TweenService:Create(Frame, TweenInfo.new(0), { BackgroundTransparency = 0 })
-	tween4:Play()
-	game.CoreGui:FindFirstChild("Nousigi Hub GUI")
-	local children = game.CoreGui:GetChildren()
-	for i, v in ipairs(children) do
-	end
-end)
-local Frame2 = Instance.new("Frame")
-local UIListLayout = Instance.new("UIListLayout")
-Frame2.Name = "NotiContainer"
-Frame2.Parent = ScreenGui2
-Frame2.AnchorPoint = Vector2.new(1, 1)
-Frame2.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-Frame2.BackgroundTransparency = 1
-Frame2.Position = UDim2.new(1, -5, 1, -5)
-Frame2.Size = UDim2.new(0, 350, 1, -10)
-UIListLayout.Name = "NotiList"
-UIListLayout.Parent = Frame2
-UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-UIListLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
-UIListLayout.Padding = UDim.new(0, 5)
-ScreenGui.Parent = CoreGui
-ScreenGui2.Parent = CoreGui
-ScreenGui3.Parent = CoreGui
-getgenv().TitleNameNoti = "UI Library"
-local Frame3 = Instance.new("Frame")
-local Frame4 = Instance.new("Frame")
-local UICorner2 = Instance.new("UICorner")
-local Frame5 = Instance.new("Frame")
-local ImageLabel2 = Instance.new("ImageLabel")
-local UICorner3 = Instance.new("UICorner")
-local TextLabel = Instance.new("TextLabel")
-local Frame6 = Instance.new("Frame")
-local ImageLabel3 = Instance.new("ImageLabel")
-local TextButton2 = Instance.new("TextButton")
-local TextLabel2 = Instance.new("TextLabel")
-Frame3.Name = "NotiFrame"
-Frame3.Parent = Frame2
-Frame3.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-Frame3.BackgroundTransparency = 1
-Frame3.ClipsDescendants = true
-Frame3.Position = UDim2.new(0, 0, 0, 0)
-Frame3.Size = UDim2.new(1, 0, 0, 0)
-Frame3.AutomaticSize = Enum.AutomaticSize.Y
-Frame4.Name = "Noticontainer"
-Frame4.Parent = Frame3
-Frame4.Position = UDim2.new(1, 0, 0, 0)
-Frame4.Size = UDim2.new(1, 0, 1, 6)
-Frame4.AutomaticSize = Enum.AutomaticSize.Y
-Frame4.BackgroundColor3 = Color3.fromRGB(48, 48, 56)
-UICorner2.CornerRadius = UDim.new(0, 4)
-UICorner2.Parent = Frame4
-Frame5.Name = "Topnoti"
-Frame5.Parent = Frame4
-Frame5.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-Frame5.BackgroundTransparency = 1
-Frame5.Position = UDim2.new(0, 0, 0, 5)
-Frame5.Size = UDim2.new(1, 0, 0, 25)
-ImageLabel2.Name = "Ruafimg"
-ImageLabel2.Parent = Frame5
-ImageLabel2.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-ImageLabel2.BackgroundTransparency = 1
-ImageLabel2.Position = UDim2.new(0, 5, 0, 0)
-ImageLabel2.Size = UDim2.new(0, 25, 0, 25)
-ImageLabel2.Image = "rbxassetid://5009915795"
-UICorner3.CornerRadius = UDim.new(1, 0)
-UICorner3.Name = "RuafimgCorner"
-UICorner3.Parent = ImageLabel2
-TextLabel.Text = "<font color=\"rgb(255,214,94)\">Banana Cat Hub</font> UI Library"
-TextLabel.Name = "TextLabelNoti"
-TextLabel.Parent = Frame5
-TextLabel.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-TextLabel.BackgroundTransparency = 1
-TextLabel.Position = UDim2.new(0, 35, 0, 0)
-TextLabel.Size = UDim2.new(1, -35, 1, 0)
-TextLabel.Font = Enum.Font.GothamBold
-TextLabel.TextSize = 14
-TextLabel.TextWrapped = true
-TextLabel.TextXAlignment = Enum.TextXAlignment.Left
-TextLabel.RichText = true
-TextLabel.TextColor3 = Color3.fromRGB(235, 235, 230)
-Frame6.Name = "CloseContainer"
-Frame6.Parent = Frame5
-Frame6.AnchorPoint = Vector2.new(1, 0.5)
-Frame6.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-Frame6.BackgroundTransparency = 1
-Frame6.Position = UDim2.new(1, -4, 0.5, 0)
-Frame6.Size = UDim2.new(0, 22, 0, 22)
-ImageLabel3.Name = "CloseImage"
-ImageLabel3.Parent = Frame6
-ImageLabel3.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-ImageLabel3.BackgroundTransparency = 1
-ImageLabel3.Size = UDim2.new(1, 0, 1, 0)
-ImageLabel3.Image = "rbxassetid://3926305904"
-ImageLabel3.ImageRectOffset = Vector2.new(284, 4)
-ImageLabel3.ImageRectSize = Vector2.new(24, 24)
-ImageLabel3.ImageColor3 = Color3.fromRGB(240, 240, 230)
-TextButton2.Parent = Frame6
-TextButton2.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-TextButton2.BackgroundTransparency = 1
-TextButton2.Size = UDim2.new(1, 0, 1, 0)
-TextButton2.Font = Enum.Font.SourceSans
-TextButton2.Text = ""
-TextButton2.TextColor3 = Color3.fromRGB(0, 0, 0)
-TextButton2.TextSize = 14
-TextLabel2.Name = "TextColor"
-TextLabel2.Parent = Frame4
-TextLabel2.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-TextLabel2.BackgroundTransparency = 1
-TextLabel2.Position = UDim2.new(0, 10, 0, 35)
-TextLabel2.Size = UDim2.new(1, -15, 0, 0)
-TextLabel2.Font = Enum.Font.GothamBold
-TextLabel2.Text = "The UI automatically hides once executed.\nPress the button at the bottom-left of the screen to show the GUI."
-TextLabel2.TextSize = 14
-TextLabel2.TextXAlignment = Enum.TextXAlignment.Left
-TextLabel2.RichText = true
-TextLabel2.TextColor3 = Color3.fromRGB(235, 235, 230)
-TextLabel2.AutomaticSize = Enum.AutomaticSize.Y
-TextLabel2.TextWrapped = true
-local tween = TweenService:Create(Frame4, TweenInfo.new(0), { Position = UDim2.new(0, 0, 0, 0) })
-tween:Play()
-TextButton2.MouseEnter:Connect(function(arg)
-	local tween5 = TweenService:Create(ImageLabel3, TweenInfo.new(0), { ImageColor3 = Color3.fromRGB(255, 214, 94) })
-	tween5:Play()
-end)
-TextButton2.MouseLeave:Connect(function(arg2)
-	local tween6 = TweenService:Create(ImageLabel3, TweenInfo.new(0), { ImageColor3 = Color3.fromRGB(240, 240, 230) })
-	tween6:Play()
-end)
-TextButton2.MouseButton1Click:Connect(function()
-	wait(0.25)
-	local tween7 = TweenService:Create(Frame4, TweenInfo.new(0), { Position = UDim2.new(1, 0, 0, 0) })
-	tween7:Play()
-	wait(0.25)
-	Frame3:Destroy()
-end)
-spawn(function(...)
-	wait(10)
-	local tween2 = TweenService:Create(Frame4, TweenInfo.new(0), { Position = UDim2.new(1, 0, 0, 0) })
-	tween2:Play()
-	wait(0.25)
-	Frame3:Destroy()
+
+spawn(function()
+    repeat
+        task.wait()
+    until getgenv().ReadyForGuiLoaded
+
+    if getgenv().UIToggled then
+        Context.Gui.Enabled = true
+    end
 end)
 
--- lib root metod
-function A.CreateMain(spec)
-	spec = spec or {}
-	getgenv().MainDesc = (spec.Desc or "Demo description")
-	local Frame27 = Instance.new("Frame")
-	local ImageLabel14 = Instance.new("ImageLabel")
-	local UICorner14 = Instance.new("UICorner")
-	local Frame28 = Instance.new("Frame")
-	local ImageLabel15 = Instance.new("ImageLabel")
-	local TextLabel10 = Instance.new("TextLabel")
-	local Frame29 = Instance.new("Frame")
-	local UICorner15 = Instance.new("UICorner")
-	local ScrollingFrame = Instance.new("ScrollingFrame")
-	local UIListLayout4 = Instance.new("UIListLayout")
-	local TextLabel11 = Instance.new("TextLabel")
-	local Frame30 = Instance.new("Frame")
-	local UIPageLayout = Instance.new("UIPageLayout")
-	local Frame31 = Instance.new("Frame")
-	local Frame32 = Instance.new("Frame")
-	Frame27.Name = "Main"
-	Frame27.Parent = ScreenGui
-	Frame27.BackgroundColor3 = Color3.fromRGB(42, 42, 42)
-	Frame27.BackgroundTransparency = 1
-	Frame27.Position = UDim2.new(0.5, 0, 0.5, 0)
-	Frame27.AnchorPoint = Vector2.new(0.5, 0.5)
-	Frame27.Size = UDim2.new(0, 629, 0, 359)
-	Frame27.InputBegan:Connect(function(input10, gameProcessed10)
-	end)
-	Frame27.InputChanged:Connect(function(input11, gameProcessed11)
-	end)
-	UserInputService.InputChanged:Connect(function(input12, gameProcessed12)
-	end)
-	ImageLabel14.Name = "maingui"
-	ImageLabel14.Parent = Frame27
-	ImageLabel14.AnchorPoint = Vector2.new(0.5, 0.5)
-	ImageLabel14.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	ImageLabel14.BackgroundTransparency = 1
-	ImageLabel14.Position = UDim2.new(0.5, 0, 0.5, 0)
-	ImageLabel14.Selectable = true
-	ImageLabel14.Size = UDim2.new(1, 30, 1, 30)
-	ImageLabel14.Image = "rbxassetid://8068653048"
-	ImageLabel14.ScaleType = Enum.ScaleType.Slice
-	ImageLabel14.SliceCenter = Rect.new(15, 15, 175, 175)
-	ImageLabel14.SliceScale = 1.3
-	ImageLabel14.ImageColor3 = Color3.fromRGB(90, 90, 70)
-	ImageLabel14.ImageTransparency = 1
-	ImageLabel14.ImageColor3 = Color3.fromRGB(255, 214, 94)
-	TextLabel10.Text = "<font color=\"rgb(255,214,94)\">Banana Cat Hub</font> " .. (spec.Desc or "Demo description")
-	local ImageLabel16 = Instance.new("ImageLabel")
-	ImageLabel16.Name = "MainContainer"
-	ImageLabel16.Parent = Frame27
-	ImageLabel16.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
-	ImageLabel16.Size = UDim2.new(1, 0, 1, 0)
-	getgenv().ReadyForGuiLoaded = true
-	local ImageLabel17 = Instance.new("ImageLabel")
-	ImageLabel17.Name = "Shadow"
-	ImageLabel17.Parent = Frame27
-	ImageLabel17.BackgroundTransparency = 1
-	ImageLabel17.Image = "rbxassetid://5028857084"
-	ImageLabel17.ImageTransparency = 0.35
-	ImageLabel17.ScaleType = Enum.ScaleType.Slice
-	ImageLabel17.SliceCenter = Rect.new(24, 24, 276, 276)
-	ImageLabel17.Size = UDim2.new(1, 40, 1, 40)
-	ImageLabel17.Position = UDim2.new(0.5, 0, 0.5, 0)
-	ImageLabel17.AnchorPoint = Vector2.new(0.5, 0.5)
-	ImageLabel17.ZIndex = -1
-	local UIStroke = Instance.new("UIStroke")
-	UIStroke.Parent = ImageLabel16
-	UIStroke.Thickness = 1
-	UIStroke.Transparency = 0.35
-	UIStroke.Color = Color3.fromRGB(90, 90, 70)
-	local UIGradient = Instance.new("UIGradient")
-	UIGradient.Parent = ImageLabel16
-	UIGradient.Rotation = 90
-	UIGradient.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 200, 200)) })
-	UIGradient.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.92), NumberSequenceKeypoint.new(1, 0.92) })
-	UICorner14.CornerRadius = UDim.new(0, 5)
-	UICorner14.Name = "MainCorner"
-	UICorner14.Parent = ImageLabel16
-	Frame31.Name = "Concacontainer"
-	Frame31.Parent = ImageLabel16
-	Frame31.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	Frame31.BackgroundTransparency = 1
-	Frame31.ClipsDescendants = true
-	Frame31.Position = UDim2.new(0, 0, 0, 30)
-	Frame31.Size = UDim2.new(1, 0, 1, -30)
-	Frame32.Name = "Concacmain"
-	Frame32.Parent = Frame31
-	Frame32.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	Frame32.BackgroundTransparency = 1
-	Frame32.Selectable = true
-	Frame32.Size = UDim2.new(1, 0, 1, 0)
-	Frame28.Name = "TopMain"
-	Frame28.Parent = ImageLabel16
-	Frame28.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	Frame28.BackgroundTransparency = 1
-	Frame28.Size = UDim2.new(1, 0, 0, 25)
-	local Frame33 = Instance.new("Frame")
-	Frame33.Name = "TopStroke"
-	Frame33.Parent = Frame28
-	Frame33.BackgroundColor3 = Color3.fromRGB(90, 90, 70)
-	Frame33.BackgroundTransparency = 0.6
-	Frame33.BorderSizePixel = 0
-	Frame33.Position = UDim2.new(0, 0, 1, -1)
-	Frame33.Size = UDim2.new(1, 0, 0, 1)
-	local UIStroke2 = Instance.new("UIStroke")
-	UIStroke2.Parent = TextLabel10
-	UIStroke2.Thickness = 1
-	UIStroke2.Transparency = 0.85
-	UIStroke2.Color = Color3.new(0, 0, 0)
-	ImageLabel15.Name = "Ruafimg"
-	ImageLabel15.Parent = Frame28
-	ImageLabel15.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	ImageLabel15.BackgroundTransparency = 1
-	ImageLabel15.Position = UDim2.new(0, 5, 0, 0)
-	ImageLabel15.Size = UDim2.new(0, 25, 0, 25)
-	ImageLabel15.Image = "rbxassetid://5009915795"
-	TextLabel10.Name = "TextLabelMain"
-	TextLabel10.Parent = Frame28
-	TextLabel10.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextLabel10.BackgroundTransparency = 1
-	TextLabel10.Position = UDim2.new(0, 220, 0, 0)
-	TextLabel10.Size = UDim2.new(1, -35, 1, 0)
-	TextLabel10.Font = Enum.Font.GothamBold
-	TextLabel10.RichText = true
-	TextLabel10.TextSize = 16
-	TextLabel10.TextWrapped = true
-	TextLabel10.TextXAlignment = Enum.TextXAlignment.Left
-	TextLabel10.TextColor3 = Color3.fromRGB(235, 235, 230)
-	TextLabel10.Text = "<font color=\"rgb(255,214,94)\">Banana Cat Hub</font> " .. (spec.Desc or "Demo description")
-	Frame29.Name = "Background1"
-	Frame29.Parent = Frame32
-	Frame29.Position = UDim2.new(0, 5, 0, 0)
-	Frame29.Size = UDim2.new(0, 180, 0, 325)
-	Frame29.BackgroundTransparency = 0.1
-	Frame29.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
-	local UIStroke3 = Instance.new("UIStroke")
-	UIStroke3.Parent = Frame29
-	UIStroke3.Thickness = 1
-	UIStroke3.Transparency = 0.5
-	UIStroke3.Color = Color3.fromRGB(90, 90, 70)
-	local UIGradient2 = Instance.new("UIGradient")
-	UIGradient2.Parent = Frame29
-	UIGradient2.Rotation = 90
-	UIGradient2.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(28, 28, 34)), ColorSequenceKeypoint.new(1, Color3.fromRGB(38, 38, 46)) })
-	UIGradient2.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.06), NumberSequenceKeypoint.new(1, 0.12) })
-	local UIPadding = Instance.new("UIPadding")
-	UIPadding.Parent = Frame29
-	UIPadding.PaddingLeft = UDim.new(0, 4)
-	UIPadding.PaddingRight = UDim.new(0, 4)
-	UIPadding.PaddingTop = UDim.new(0, 4)
-	UIPadding.PaddingBottom = UDim.new(0, 4)
-	UICorner15.CornerRadius = UDim.new(0, 4)
-	UICorner15.Parent = Frame29
-	ScrollingFrame.Name = "ControlList"
-	ScrollingFrame.Parent = Frame29
-	ScrollingFrame.Active = true
-	ScrollingFrame.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	ScrollingFrame.BackgroundTransparency = 1
-	ScrollingFrame.BorderColor3 = Color3.fromRGB(27, 42, 53)
-	ScrollingFrame.BorderSizePixel = 0
-	ScrollingFrame.Position = UDim2.new(0, 0, 0, 30)
-	ScrollingFrame.Size = UDim2.new(1, -5, 1, -30)
-	ScrollingFrame.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
-	ScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
-	ScrollingFrame.ScrollBarThickness = 5
-	ScrollingFrame.TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
-	UIListLayout4.Parent = ScrollingFrame
-	UIListLayout4.SortOrder = Enum.SortOrder.LayoutOrder
-	UIListLayout4.Padding = UDim.new(0, 5)
-	TextLabel11.Name = "GUITextColor"
-	TextLabel11.Parent = Frame29
-	TextLabel11.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextLabel11.BackgroundTransparency = 1
-	TextLabel11.Position = UDim2.new(0, 5, 0, 0)
-	TextLabel11.Size = UDim2.new(1, 0, 0, 25)
-	TextLabel11.Font = Enum.Font.GothamBold
-	TextLabel11.Text = (spec.Title or "Demo Title")
-	TextLabel11.TextSize = 14
-	TextLabel11.TextXAlignment = Enum.TextXAlignment.Left
-	TextLabel11.TextColor3 = Color3.fromRGB(235, 235, 230)
-	Frame30.Name = "MainPage"
-	Frame30.Parent = Frame32
-	Frame30.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	Frame30.BackgroundTransparency = 1
-	Frame30.ClipsDescendants = true
-	Frame30.Position = UDim2.new(0, 190, 0, 0)
-	Frame30.Size = UDim2.new(0, 435, 0, 325)
-	UIPageLayout.Name = "UIPage"
-	UIPageLayout.Parent = Frame30
-	UIPageLayout.FillDirection = Enum.FillDirection.Vertical
-	UIPageLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	UIPageLayout.EasingDirection = Enum.EasingDirection.InOut
-	UIPageLayout.EasingStyle = Enum.EasingStyle.Quart
-	UIPageLayout.Padding = UDim.new(0, 10)
-	UIPageLayout.TweenTime = 0
-	local Frame34 = Instance.new("Frame")
-	local UICorner16 = Instance.new("UICorner")
-	local Frame35 = Instance.new("Frame")
-	local ImageLabel18 = Instance.new("ImageLabel")
-	local TextBox = Instance.new("TextBox")
-	Frame34.Name = "PageSearch"
-	Frame34.Parent = Frame29
-	Frame34.AnchorPoint = Vector2.new(1, 0)
-	Frame34.BackgroundColor3 = Color3.fromRGB(38, 38, 46)
-	Frame34.Position = UDim2.new(1, -5, 0, 5)
-	Frame34.Size = UDim2.new(0, -10, 0, 25)
-	Frame34.ClipsDescendants = true
-	UICorner16.CornerRadius = UDim.new(0, 4)
-	UICorner16.Parent = Frame34
-	Frame35.Name = "SearchFrame"
-	Frame35.Parent = Frame34
-	Frame35.BackgroundTransparency = 1
-	Frame35.Size = UDim2.new(0, 25, 1, 0)
-	ImageLabel18.Name = "SearchIcon"
-	ImageLabel18.Parent = Frame35
-	ImageLabel18.AnchorPoint = Vector2.new(0.5, 0.5)
-	ImageLabel18.Position = UDim2.new(0.5, 0, 0.5, 0)
-	ImageLabel18.Size = UDim2.new(0, 16, 0, 16)
-	ImageLabel18.BackgroundTransparency = 1
-	ImageLabel18.Image = "rbxassetid://8154282545"
-	ImageLabel18.ImageColor3 = Color3.fromRGB(240, 240, 230)
-	TextBox.Name = "SearchBox"
-	TextBox.Parent = Frame34
-	TextBox.BackgroundTransparency = 1
-	TextBox.Position = UDim2.new(0, 30, 0, 0)
-	TextBox.Size = UDim2.new(1, -30, 1, 0)
-	TextBox.Font = Enum.Font.GothamBold
-	TextBox.Text = ""
-	TextBox.TextSize = 14
-	TextBox.TextXAlignment = Enum.TextXAlignment.Left
-	TextBox.PlaceholderText = "Search section or Function..."
-	TextBox.PlaceholderColor3 = Color3.fromRGB(170, 170, 160)
-	TextBox.TextColor3 = Color3.fromRGB(235, 235, 230)
-	local changedSignal = TextBox:GetPropertyChangedSignal("Text")
-	changedSignal:Connect(function(arg11)
-	end)
-	local changedSignal2 = UIListLayout4:GetPropertyChangedSignal("AbsoluteContentSize")
-	-- layout-resize reconstruct :v
-	changedSignal2:Connect(function(arg12)
-		ScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, UIListLayout4.AbsoluteContentSize.Y)
-	end)
-	ScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, UIListLayout4.AbsoluteContentSize.Y)
-	local Main = {}
-	function Main.CreatePage(spec)
-		spec = spec or {}
-		local Frame79 = Instance.new("Frame")
-	local Frame80 = Instance.new("Frame")
-	local UICorner34 = Instance.new("UICorner")
-	local Frame81 = Instance.new("Frame")
-	local Frame82 = Instance.new("Frame")
-	local UICorner35 = Instance.new("UICorner")
-	local Frame83 = Instance.new("Frame")
-	local TextLabel24 = Instance.new("TextLabel")
-	local TextButton13 = Instance.new("TextButton")
-	Frame79.Name = (spec.Page_Name or (spec.Page_Name or "DemoPage")) .. "_Control"
-	Frame79.Parent = ScrollingFrame
-	Frame79.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	Frame79.BackgroundTransparency = 1
-	Frame79.Size = UDim2.new(1, -10, 0, 25)
-	Frame79.LayoutOrder = 0
-	Frame80.Parent = Frame79
-	Frame80.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	Frame80.BackgroundTransparency = 1
-	Frame80.Position = UDim2.new(0, 5, 0, 0)
-	Frame80.Size = UDim2.new(1, -5, 1, 0)
-	UICorner34.CornerRadius = UDim.new(0, 4)
-	UICorner34.Name = "TabNameCorner"
-	UICorner34.Parent = Frame80
-	Frame81.Name = "Line"
-	Frame81.Parent = Frame80
-	Frame81.AnchorPoint = Vector2.new(0, 0.5)
-	Frame81.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	Frame81.BackgroundTransparency = 1
-	Frame81.Position = UDim2.new(0, 0, 0.5, 0)
-	Frame81.Size = UDim2.new(0, 14, 1, 0)
-	Frame82.Name = "PageInLine"
-	Frame82.Parent = Frame81
-	Frame82.AnchorPoint = Vector2.new(0.5, 0.5)
-	Frame82.BorderSizePixel = 0
-	Frame82.Position = UDim2.new(0.5, 0, 0.5, 0)
-	Frame82.Size = UDim2.new(1, -10, 1, -10)
-	Frame82.BackgroundColor3 = Color3.fromRGB(255, 214, 94)
-	Frame82.BackgroundTransparency = 1
-	UICorner35.Name = "LineCorner"
-	UICorner35.Parent = Frame82
-	Frame83.Name = "TabTitleContainer"
-	Frame83.Parent = Frame80
-	Frame83.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	Frame83.BackgroundTransparency = 1
-	Frame83.Position = UDim2.new(0, 15, 0, 0)
-	Frame83.Size = UDim2.new(1, -15, 1, 0)
-	TextLabel24.Name = "GUITextColor"
-	TextLabel24.Parent = Frame83
-	TextLabel24.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextLabel24.BackgroundTransparency = 1
-	TextLabel24.Size = UDim2.new(1, 0, 1, 0)
-	TextLabel24.Font = Enum.Font.GothamBold
-	TextLabel24.Text = (spec.Page_Name or "DemoPage")
-	TextLabel24.TextColor3 = Color3.fromRGB(230, 230, 230)
-	TextLabel24.TextSize = 14
-	TextLabel24.TextXAlignment = Enum.TextXAlignment.Left
-	TextLabel24.TextColor3 = Color3.fromRGB(235, 235, 230)
-	TextButton13.Name = "PageButton"
-	TextButton13.Parent = Frame79
-	TextButton13.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextButton13.BackgroundTransparency = 1
-	TextButton13.Size = UDim2.new(1, 0, 1, 0)
-	TextButton13.Font = Enum.Font.SourceSans
-	TextButton13.Text = ""
-	TextButton13.TextColor3 = Color3.fromRGB(0, 0, 0)
-	TextButton13.TextSize = 14
-	local Frame84 = Instance.new("Frame")
-	local UICorner36 = Instance.new("UICorner")
-	local TextLabel25 = Instance.new("TextLabel")
-	local ScrollingFrame5 = Instance.new("ScrollingFrame")
-	local UIListLayout8 = Instance.new("UIListLayout")
-	Frame84.Name = "Page1"
-	Frame84.Parent = Frame30
-	Frame84.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
-	Frame84.Position = UDim2.new(0, 190, 0, 30)
-	Frame84.Size = UDim2.new(0, 435, 0, 325)
-	Frame84.LayoutOrder = 0
-	Frame84.BackgroundTransparency = 0.25
-	local UIStroke13 = Instance.new("UIStroke")
-	UIStroke13.Parent = Frame84
-	UIStroke13.Thickness = 1
-	UIStroke13.Transparency = 0.55
-	UIStroke13.Color = Color3.fromRGB(90, 90, 70)
-	local UIGradient9 = Instance.new("UIGradient")
-	UIGradient9.Parent = Frame84
-	UIGradient9.Rotation = 90
-	UIGradient9.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(28, 28, 34)), ColorSequenceKeypoint.new(1, Color3.fromRGB(38, 38, 46)) })
-	UIGradient9.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.04), NumberSequenceKeypoint.new(1, 0.08) })
-	local UIPadding5 = Instance.new("UIPadding")
-	UIPadding5.Parent = Frame84
-	UIPadding5.PaddingLeft = UDim.new(0, 5)
-	UIPadding5.PaddingRight = UDim.new(0, 5)
-	UIPadding5.PaddingTop = UDim.new(0, 2)
-	UIPadding5.PaddingBottom = UDim.new(0, 5)
-	UICorner36.CornerRadius = UDim.new(0, 4)
-	UICorner36.Parent = Frame84
-	TextLabel25.Name = "GUITextColor"
-	TextLabel25.Parent = Frame84
-	TextLabel25.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextLabel25.BackgroundTransparency = 1
-	TextLabel25.Position = UDim2.new(0, 5, 0, 0)
-	TextLabel25.Size = UDim2.new(1, 0, 0, 25)
-	TextLabel25.Font = Enum.Font.GothamBold
-	TextLabel25.Text = (spec.Page_Title or "Demo Page")
-	TextLabel25.TextSize = 16
-	TextLabel25.TextXAlignment = Enum.TextXAlignment.Left
-	TextLabel25.TextColor3 = Color3.fromRGB(235, 235, 230)
-	ScrollingFrame5.Name = "PageList"
-	ScrollingFrame5.Parent = Frame84
-	ScrollingFrame5.Active = true
-	ScrollingFrame5.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	ScrollingFrame5.BackgroundTransparency = 1
-	ScrollingFrame5.BorderColor3 = Color3.fromRGB(27, 42, 53)
-	ScrollingFrame5.BorderSizePixel = 0
-	ScrollingFrame5.Position = UDim2.new(0, 5, 0, 25)
-	ScrollingFrame5.Size = UDim2.new(1, -10, 1, -25)
-	ScrollingFrame5.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
-	ScrollingFrame5.ScrollBarThickness = 5
-	ScrollingFrame5.TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
-	ScrollingFrame5.ScrollingEnabled = true
-	ScrollingFrame5.VerticalScrollBarInset = Enum.ScrollBarInset.Always
-	UIListLayout8.Name = "Pagelistlayout"
-	UIListLayout8.Parent = ScrollingFrame5
-	UIListLayout8.SortOrder = Enum.SortOrder.LayoutOrder
-	UIListLayout8.Padding = UDim.new(0, 5)
-	local changedSignal9 = UIListLayout8:GetPropertyChangedSignal("AbsoluteContentSize")
-	-- layout-resize reconstruct
-	changedSignal9:Connect(function(arg27)
-		ScrollingFrame5.CanvasSize = UDim2.new(0, 0, 0, UIListLayout8.AbsoluteContentSize.Y)
-	end)
-	ScrollingFrame5.CanvasSize = UDim2.new(0, 0, 0, UIListLayout8.AbsoluteContentSize.Y)
-	local Frame85 = Instance.new("Frame")
-	local UICorner37 = Instance.new("UICorner")
-	local Frame86 = Instance.new("Frame")
-	local ImageLabel42 = Instance.new("ImageLabel")
-	local TextButton14 = Instance.new("TextButton")
-	local TextBox5 = Instance.new("TextBox")
-	Frame85.Name = "Page Search"
-	Frame85.Parent = Frame84
-	Frame85.AnchorPoint = Vector2.new(1, 0)
-	Frame85.BackgroundColor3 = Color3.fromRGB(38, 38, 46)
-	Frame85.Position = UDim2.new(1, -5, 0, 5)
-	Frame85.Size = UDim2.new(0, 20, 0, 20)
-	Frame85.ClipsDescendants = true
-	UICorner37.CornerRadius = UDim.new(0, 2)
-	UICorner37.Name = "PageSearchCorner"
-	UICorner37.Parent = Frame85
-	Frame86.Name = "SearchFrame"
-	Frame86.Parent = Frame85
-	Frame86.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	Frame86.BackgroundTransparency = 1
-	Frame86.Size = UDim2.new(0, 20, 0, 20)
-	ImageLabel42.Name = "SearchIcon"
-	ImageLabel42.Parent = Frame86
-	ImageLabel42.AnchorPoint = Vector2.new(0.5, 0.5)
-	ImageLabel42.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	ImageLabel42.BackgroundTransparency = 1
-	ImageLabel42.Position = UDim2.new(0.5, 0, 0.5, 0)
-	ImageLabel42.Size = UDim2.new(0, 16, 0, 16)
-	ImageLabel42.Image = "rbxassetid://8154282545"
-	ImageLabel42.ImageColor3 = Color3.fromRGB(240, 240, 230)
-	TextButton14.Name = "Search Button"
-	TextButton14.Parent = Frame86
-	TextButton14.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	TextButton14.BackgroundTransparency = 1
-	TextButton14.Size = UDim2.new(1, 0, 1, 0)
-	TextButton14.Font = Enum.Font.SourceSans
-	TextButton14.Text = ""
-	TextButton14.TextColor3 = Color3.fromRGB(0, 0, 0)
-	TextButton14.TextSize = 14
-	TextBox5.Name = "Search Box"
-	TextBox5.Parent = Frame85
-	TextBox5.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	TextBox5.BackgroundTransparency = 1
-	TextBox5.Position = UDim2.new(0, 30, 0, 0)
-	TextBox5.Size = UDim2.new(1, -30, 1, 0)
-	TextBox5.Font = Enum.Font.GothamBold
-	TextBox5.Text = ""
-	TextBox5.TextSize = 14
-	TextBox5.TextXAlignment = Enum.TextXAlignment.Left
-	TextBox5.PlaceholderText = "Search Section name"
-	TextBox5.PlaceholderColor3 = Color3.fromRGB(170, 170, 160)
-	TextBox5.TextColor3 = Color3.fromRGB(235, 235, 230)
-	TextButton14.MouseEnter:Connect(function(arg28)
-	end)
-	TextButton14.MouseLeave:Connect(function(arg29)
-	end)
-	TextButton14.MouseButton1Click:Connect(function()
-	end)
-	local changedSignal10 = TextBox5:GetPropertyChangedSignal("Text")
-	changedSignal10:Connect(function(arg30)
-	end)
-	ScrollingFrame:GetChildren()
-	Frame79.Frame.Line.PageInLine.BackgroundTransparency = 0
-	TextButton13.MouseButton1Click:Connect(function()
-	end)
-		local Page = {}
-		function Page.CreateSection(name)
-			name = name or "Section"
-			local Frame143 = Instance.new("Frame")
-	local UICorner66 = Instance.new("UICorner")
-	local Frame144 = Instance.new("Frame")
-	local TextLabel40 = Instance.new("TextLabel")
-	local Frame145 = Instance.new("Frame")
-	local UIGradient17 = Instance.new("UIGradient")
-	local UIListLayout16 = Instance.new("UIListLayout")
-	Frame143.Name = (name or (name or "Demo")) .. "_Dot"
-	Frame143.Parent = ScrollingFrame5
-	Frame143.Size = UDim2.new(1, -5, 0, 30)
-	Frame143.BackgroundColor3 = Color3.fromRGB(48, 48, 56)
-	Frame143.BackgroundTransparency = 0.25
-	Frame143.ClipsDescendants = true
-	UICorner66.CornerRadius = UDim.new(0, 4)
-	UICorner66.Parent = Frame143
-	Frame144.Name = "Topsec"
-	Frame144.Parent = Frame143
-	Frame144.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	Frame144.BackgroundTransparency = 1
-	Frame144.Size = UDim2.new(0, 415, 0, 30)
-	TextLabel40.Name = "Sectiontitle"
-	TextLabel40.Parent = Frame144
-	TextLabel40.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextLabel40.BackgroundTransparency = 1
-	TextLabel40.Size = UDim2.new(1, 0, 1, 0)
-	TextLabel40.Font = Enum.Font.GothamBold
-	TextLabel40.Text = (name or "Demo")
-	TextLabel40.TextSize = 14
-	TextLabel40.TextColor3 = Color3.fromRGB(220, 220, 210)
-	Frame145.Name = "Linesec"
-	Frame145.Parent = Frame144
-	Frame145.AnchorPoint = Vector2.new(0.5, 1)
-	Frame145.BorderSizePixel = 0
-	Frame145.Position = UDim2.new(0.5, 0, 1, -2)
-	Frame145.Size = UDim2.new(1, -10, 0, 2)
-	Frame145.BackgroundColor3 = Color3.fromRGB(255, 200, 72)
-	local UIStroke21 = Instance.new("UIStroke")
-	UIStroke21.Parent = Frame143
-	UIStroke21.Color = Color3.fromRGB(90, 90, 70)
-	UIStroke21.Thickness = 1
-	UIStroke21.Transparency = 0.6
-	local UIGradient18 = Instance.new("UIGradient")
-	UIGradient18.Parent = Frame143
-	UIGradient18.Rotation = 90
-	UIGradient18.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(38, 38, 46)), ColorSequenceKeypoint.new(1, Color3.fromRGB(48, 48, 56)) })
-	UIGradient18.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 0.15) })
-	UIGradient17.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(253, 224, 71)), ColorSequenceKeypoint.new(1, Color3.fromRGB(234, 179, 8)) })
-	UIGradient17.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 0.8) })
-	local ImageLabel50 = Instance.new("ImageLabel")
-	ImageLabel50.Name = "LineShadow"
-	ImageLabel50.Parent = Frame145
-	ImageLabel50.BackgroundTransparency = 1
-	ImageLabel50.Image = "rbxassetid://5028857084"
-	ImageLabel50.ImageTransparency = 0.6
-	ImageLabel50.ScaleType = Enum.ScaleType.Slice
-	ImageLabel50.SliceCenter = Rect.new(24, 24, 276, 276)
-	ImageLabel50.Size = UDim2.new(1, 8, 1, 8)
-	ImageLabel50.Position = UDim2.new(0.5, 0, 0.5, 0)
-	ImageLabel50.AnchorPoint = Vector2.new(0.5, 0.5)
-	ImageLabel50.ZIndex = -1
-	local Frame146 = Instance.new("Frame")
-	local UICorner67 = Instance.new("UICorner")
-	local ImageButton = Instance.new("ImageButton")
-	local ImageButton2 = Instance.new("ImageButton")
-	local TextButton29 = Instance.new("TextButton")
-	TextButton29.Name = "VisibilityButton"
-	TextButton29.Parent = Frame144
-	TextButton29.AnchorPoint = Vector2.new(1, 0.5)
-	TextButton29.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	TextButton29.BackgroundTransparency = 1
-	TextButton29.BorderColor3 = Color3.fromRGB(0, 0, 0)
-	TextButton29.BorderSizePixel = 0
-	TextButton29.Font = Enum.Font.SourceSans
-	TextButton29.Text = ""
-	TextButton29.TextColor3 = Color3.fromRGB(0, 0, 0)
-	TextButton29.TextSize = 14
-	TextButton29.ZIndex = 2
-	TextButton29.Position = UDim2.new(1, -5, 0.5, 0)
-	TextButton29.Size = UDim2.new(0, 20, 0, 20)
-	Frame146.Name = "VisibilitySectionFrame"
-	Frame146.Parent = Frame144
-	Frame146.AnchorPoint = Vector2.new(1, 0.5)
-	Frame146.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-	Frame146.BorderColor3 = Color3.fromRGB(0, 0, 0)
-	Frame146.BorderSizePixel = 0
-	Frame146.Position = UDim2.new(1, -12, 0.5, 0)
-	Frame146.Size = UDim2.new(0, 20, 0, 20)
-	UICorner67.CornerRadius = UDim.new(0, 4)
-	UICorner67.Name = "VisibilitySectionFrameCorner"
-	UICorner67.Parent = Frame146
-	ImageButton.Name = "visibility"
-	ImageButton.Parent = Frame146
-	ImageButton.AnchorPoint = Vector2.new(0.5, 0.5)
-	ImageButton.BackgroundTransparency = 1
-	ImageButton.LayoutOrder = 4
-	ImageButton.Position = UDim2.new(0.5, 0, 0.5, 0)
-	ImageButton.Size = UDim2.new(1, -4, 1, -4)
-	ImageButton.ZIndex = 2
-	ImageButton.Image = "rbxassetid://3926307971"
-	ImageButton.ImageRectOffset = Vector2.new(84, 44)
-	ImageButton.ImageRectSize = Vector2.new(36, 36)
-	ImageButton.ImageTransparency = 1
-	ImageButton2.Name = "visibility_off"
-	ImageButton2.Parent = Frame146
-	ImageButton2.AnchorPoint = Vector2.new(0.5, 0.5)
-	ImageButton2.BackgroundTransparency = 1
-	ImageButton2.LayoutOrder = 4
-	ImageButton2.Position = UDim2.new(0.5, 0, 0.5, 0)
-	ImageButton2.Size = UDim2.new(1, -4, 1, -4)
-	ImageButton2.ZIndex = 2
-	ImageButton2.Image = "rbxassetid://3926307971"
-	ImageButton2.ImageRectOffset = Vector2.new(564, 44)
-	ImageButton2.ImageRectSize = Vector2.new(36, 36)
-	ImageButton2.ImageTransparency = 0
-	TextButton29.MouseButton1Down:Connect(function(x, y)
-	end)
-	UIGradient17.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(0.51, 0.02), NumberSequenceKeypoint.new(1, 1) })
-	UIGradient17.Parent = Frame145
-	UIListLayout16.Name = "SectionList"
-	UIListLayout16.Parent = Frame143
-	UIListLayout16.SortOrder = Enum.SortOrder.LayoutOrder
-	UIListLayout16.Padding = UDim.new(0, 5)
-	local changedSignal25 = UIListLayout16:GetPropertyChangedSignal("AbsoluteContentSize")
-	-- layout-resize reconstruct
-	changedSignal25:Connect(function(arg59)
-		Frame143.Size = UDim2.new(1, -5, 0, UIListLayout16.AbsoluteContentSize.Y)
-	end)
-	Frame143.Size = UDim2.new(1, -5, 0, UIListLayout16.AbsoluteContentSize.Y)
-			local Sec = {}
-			function Sec.CreateToggle(spec, cb)
-				spec = spec or {}
-				cb = cb or function() end
-				local Frame185 = Instance.new("Frame")
-	local Frame186 = Instance.new("Frame")
-	local Frame187 = Instance.new("Frame")
-	local Frame188 = Instance.new("Frame")
-	local Frame189 = Instance.new("Frame")
-	local TextLabel49 = Instance.new("TextLabel")
-	local TextLabel50 = Instance.new("TextLabel")
-	local Frame190 = Instance.new("Frame")
-	local UICorner86 = Instance.new("UICorner")
-	local TextButton39 = Instance.new("TextButton")
-	local UIListLayout26 = Instance.new("UIListLayout")
-	Frame185.Name = "ToggleFrame"
-	Frame185.Parent = Frame143
-	Frame185.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	Frame185.BackgroundTransparency = 1
-	Frame185.Position = UDim2.new(0, 0, 0.300000012, 0)
-	Frame185.Size = UDim2.new(1, 0, 0, 0)
-	Frame185.AutomaticSize = Enum.AutomaticSize.Y
-	Frame186.Name = "TogFrame1"
-	Frame186.Parent = Frame185
-	Frame186.AnchorPoint = Vector2.new(0.5, 0.5)
-	Frame186.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	Frame186.BackgroundTransparency = 1
-	Frame186.Position = UDim2.new(0.5, 0, 0.5, 0)
-	Frame186.Size = UDim2.new(1, -10, 0, 0)
-	Frame186.AutomaticSize = Enum.AutomaticSize.Y
-	Frame187.Name = "checkbox"
-	Frame187.Parent = Frame186
-	Frame187.AnchorPoint = Vector2.new(1, 0.5)
-	Frame187.BackgroundColor3 = Color3.fromRGB(255, 214, 94)
-	Frame187.Position = UDim2.new(1, -5, 0.5, 3)
-	Frame187.Size = UDim2.new(0, 22.5, 0, 22.5)
-	Frame187.BorderSizePixel = 0
-	Frame188.Name = "checkbox2"
-	Frame188.Parent = Frame187
-	Frame188.AnchorPoint = Vector2.new(0.5, 0.5)
-	Frame188.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
-	Frame188.Position = UDim2.new(0.5, 0, 0.5, 0)
-	Frame188.Size = UDim2.new(0, 18, 0, 18)
-	Frame188.BorderSizePixel = 0
-	local UICorner87 = Instance.new("UICorner")
-	UICorner87.CornerRadius = UDim.new(0, 4)
-	UICorner87.Name = "checkboxCorner"
-	UICorner87.Parent = Frame187
-	Frame189.Name = "check"
-	Frame189.Parent = Frame188
-	Frame189.AnchorPoint = Vector2.new(0, 1)
-	Frame189.BackgroundColor3 = Color3.fromRGB(250, 190, 50)
-	Frame189.Position = UDim2.new(0, 0, 1, 0)
-	TextLabel49.Name = "ToggleDesc"
-	TextLabel49.Parent = Frame186
-	TextLabel49.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextLabel49.BackgroundTransparency = 1
-	TextLabel49.Position = UDim2.new(0, 15, 0, 20)
-	TextLabel49.Size = UDim2.new(1, -50, 0, 0)
-	TextLabel49.Font = Enum.Font.GothamBlack
-	TextLabel49.Text = (spec.Desc or "Demo description")
-	TextLabel49.TextSize = 13
-	TextLabel49.TextWrapped = true
-	TextLabel49.TextXAlignment = Enum.TextXAlignment.Left
-	TextLabel49.RichText = true
-	TextLabel49.AutomaticSize = Enum.AutomaticSize.Y
-	TextLabel49.TextColor3 = Color3.fromRGB(190, 190, 180)
-	TextLabel50.Name = "TextColor"
-	TextLabel50.Parent = Frame186
-	TextLabel50.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextLabel50.BackgroundTransparency = 1
-	TextLabel50.Position = UDim2.new(0, 10, 0, 0)
-	TextLabel50.Size = UDim2.new(1, -10, 0, 20)
-	TextLabel50.Font = Enum.Font.GothamBlack
-	TextLabel50.Text = (spec.Title or "Demo Title")
-	TextLabel50.TextSize = 14
-	TextLabel50.TextXAlignment = Enum.TextXAlignment.Left
-	TextLabel50.TextYAlignment = Enum.TextYAlignment.Center
-	TextLabel50.RichText = true
-	TextLabel50.AutomaticSize = Enum.AutomaticSize.Y
-	TextLabel50.TextColor3 = Color3.fromRGB(235, 235, 230)
-	Frame190.Name = "Background1"
-	Frame190.Parent = Frame186
-	Frame190.Size = UDim2.new(1, 0, 1, 6)
-	Frame190.ZIndex = 0
-	Frame190.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
-	Frame190.BackgroundTransparency = 0.25
-	UICorner86.CornerRadius = UDim.new(0, 4)
-	UICorner86.Name = "ToggleCorner"
-	UICorner86.Parent = Frame190
-	TextButton39.Name = "ToggleButton"
-	TextButton39.Parent = Frame186
-	TextButton39.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextButton39.BackgroundTransparency = 1
-	TextButton39.AnchorPoint = Vector2.new(1, 0.5)
-	TextButton39.Size = UDim2.new(0, 25, 0, 25)
-	TextButton39.Position = UDim2.new(1, -5, 0.5, 3)
-	TextButton39.Font = Enum.Font.SourceSans
-	TextButton39.Text = ""
-	TextButton39.TextColor3 = Color3.fromRGB(0, 0, 0)
-	TextButton39.TextSize = 14
-	UIListLayout26.Name = "ToggleList"
-	UIListLayout26.Parent = Frame185
-	UIListLayout26.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	UIListLayout26.SortOrder = Enum.SortOrder.LayoutOrder
-	UIListLayout26.VerticalAlignment = Enum.VerticalAlignment.Center
-	UIListLayout26.Padding = UDim.new(0, 5)
-				return {}
-			end
-			function Sec.CreateSlider(spec, cb)
-				spec = spec or {}
-				cb = cb or function() end
-				local Frame212 = Instance.new("Frame")
-	local UICorner102 = Instance.new("UICorner")
-	local Frame213 = Instance.new("Frame")
-	local UICorner103 = Instance.new("UICorner")
-	local TextLabel58 = Instance.new("TextLabel")
-	local Frame214 = Instance.new("Frame")
-	local TextButton44 = Instance.new("TextButton")
-	local UICorner104 = Instance.new("UICorner")
-	local Frame215 = Instance.new("Frame")
-	local UICorner105 = Instance.new("UICorner")
-	local Frame216 = Instance.new("Frame")
-	local UICorner106 = Instance.new("UICorner")
-	local TextBox14 = Instance.new("TextBox")
-	Frame212.Name = (spec.Title or (spec.Title or "Demo Title")) .. "buda"
-	Frame212.Parent = Frame143
-	Frame212.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
-	Frame212.BackgroundTransparency = 1
-	Frame212.Position = UDim2.new(0, 0, 0.208333328, 0)
-	Frame212.Size = UDim2.new(1, 0, 0, 50)
-	UICorner102.CornerRadius = UDim.new(0, 4)
-	UICorner102.Name = "SliderCorner"
-	UICorner102.Parent = Frame212
-	Frame213.Name = "Background1"
-	Frame213.Parent = Frame212
-	Frame213.AnchorPoint = Vector2.new(0.5, 0.5)
-	Frame213.Position = UDim2.new(0.5, 0, 0.5, 0)
-	Frame213.Size = UDim2.new(1, -10, 1, 0)
-	Frame213.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
-	Frame213.BackgroundTransparency = 0.25
-	UICorner103.CornerRadius = UDim.new(0, 4)
-	UICorner103.Name = "SliderBGCorner"
-	UICorner103.Parent = Frame213
-	TextLabel58.Name = "TextColor"
-	TextLabel58.Parent = Frame213
-	TextLabel58.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextLabel58.BackgroundTransparency = 1
-	TextLabel58.Position = UDim2.new(0, 10, 0, 0)
-	TextLabel58.Size = UDim2.new(1, -10, 0, 25)
-	TextLabel58.Font = Enum.Font.GothamBlack
-	TextLabel58.Text = (spec.Title or "Demo Title")
-	TextLabel58.TextSize = 14
-	TextLabel58.RichText = true
-	TextLabel58.TextXAlignment = Enum.TextXAlignment.Left
-	TextLabel58.TextColor3 = Color3.fromRGB(235, 235, 230)
-	Frame214.Name = "SliderBar"
-	Frame214.Parent = Frame212
-	Frame214.AnchorPoint = Vector2.new(0.5, 0.5)
-	Frame214.Position = UDim2.new(0.5, 0, 0.5, 14)
-	Frame214.Size = UDim2.new(0, 400, 0, 6)
-	Frame214.BackgroundColor3 = Color3.fromRGB(38, 38, 46)
-	TextButton44.Name = "SliderButton "
-	TextButton44.Parent = Frame214
-	TextButton44.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextButton44.BackgroundTransparency = 1
-	TextButton44.Size = UDim2.new(1, 0, 1, 0)
-	TextButton44.Font = Enum.Font.GothamBold
-	TextButton44.Text = ""
-	TextButton44.TextColor3 = Color3.fromRGB(230, 230, 230)
-	TextButton44.TextSize = 14
-	UICorner104.CornerRadius = UDim.new(1, 0)
-	UICorner104.Name = "SliderBarCorner"
-	UICorner104.Parent = Frame214
-	Frame215.Name = "Bar"
-	Frame215.BorderSizePixel = 0
-	Frame215.Parent = Frame214
-	Frame215.Size = UDim2.new(0, 0, 1, 0)
-	Frame215.BackgroundColor3 = Color3.fromRGB(80, 80, 60)
-	UICorner105.CornerRadius = UDim.new(1, 0)
-	UICorner105.Name = "BarCorner"
-	UICorner105.Parent = Frame215
-	Frame216.Name = "Background2"
-	Frame216.Parent = Frame212
-	Frame216.AnchorPoint = Vector2.new(1, 0)
-	Frame216.Position = UDim2.new(1, -10, 0, 5)
-	Frame216.Size = UDim2.new(0, 150, 0, 25)
-	Frame216.BackgroundColor3 = Color3.fromRGB(38, 38, 46)
-	UICorner106.CornerRadius = UDim.new(0, 4)
-	UICorner106.Name = "Sliderbox"
-	UICorner106.Parent = Frame216
-	TextBox14.Name = "TextColor"
-	TextBox14.Parent = Frame216
-	TextBox14.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextBox14.BackgroundTransparency = 1
-	TextBox14.Size = UDim2.new(1, 0, 1, 0)
-	TextBox14.Font = Enum.Font.GothamBold
-	TextBox14.Text = ""
-	TextBox14.TextSize = 14
-	TextBox14.TextColor3 = Color3.fromRGB(235, 235, 230)
-	TextButton44.MouseEnter:Connect(function(arg71)
-	end)
-	TextButton44.MouseLeave:Connect(function(arg72)
-	end)
-	Frame215.Size = UDim2.new(0, 0, 0, 6)
-	TextBox14.Text = 0
-	TextButton44.InputBegan:Connect(function(input24, gameProcessed24)
-	end)
-	TextButton44.InputEnded:Connect(function(input25, gameProcessed25)
-	end)
-	TextButton44.InputChanged:Connect(function(input26, gameProcessed26)
-	end)
-	RunService.RenderStepped:Connect(function(deltaTime4)
-	end)
-	TextBox14.FocusLost:Connect(function(enterPressed, inputObject)
-	end)
-				local Slider = {}
-				function Slider.GetText()
-				end
-				function Slider.SetValue(v)
-				end
-				return Slider
-			end
-			function Sec.CreateDropdown(spec, cb)
-				spec = spec or {}
-				cb = cb or function() end
-				local Frame175 = Instance.new("Frame")
-	local Frame176 = Instance.new("Frame")
-	local UICorner82 = Instance.new("UICorner")
-	local Frame177 = Instance.new("Frame")
-	local UICorner83 = Instance.new("UICorner")
-	local ImageLabel58 = Instance.new("ImageLabel")
-	local TextButton37 = Instance.new("TextButton")
-	local Frame178 = Instance.new("Frame")
-	local ScrollingFrame13 = Instance.new("ScrollingFrame")
-	local Frame179 = Instance.new("Frame")
-	local UIListLayout24 = Instance.new("UIListLayout")
-	local TextBox13 = Instance.new("TextBox")
-	Frame175.Name = (spec.Title or (spec.Title or "Demo Title")) .. "DropdownFrame"
-	Frame175.Parent = Frame143
-	Frame175.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	Frame175.BackgroundTransparency = 1
-	Frame175.Position = UDim2.new(0, 0, 0.473684222, 0)
-	Frame175.Size = UDim2.new(1, 0, 0, 25)
-	Frame176.Name = "Background1"
-	Frame176.Parent = Frame175
-	Frame176.AnchorPoint = Vector2.new(0.5, 0.5)
-	Frame176.Position = UDim2.new(0.5, 0, 0.5, 0)
-	Frame176.Size = UDim2.new(1, -10, 1, 0)
-	Frame176.ClipsDescendants = true
-	Frame176.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
-	Frame176.BackgroundTransparency = 0.25
-	UICorner82.CornerRadius = UDim.new(0, 4)
-	UICorner82.Name = "Dropdowncorner"
-	UICorner82.Parent = Frame176
-	Frame177.Name = "Background2"
-	Frame177.Parent = Frame176
-	Frame177.Size = UDim2.new(1, 0, 0, 25)
-	Frame177.BackgroundColor3 = Color3.fromRGB(38, 38, 46)
-	Frame177.BackgroundTransparency = 0.25
-	UICorner83.CornerRadius = UDim.new(0, 4)
-	UICorner83.Parent = Frame177
-	TextBox13.Name = "TextColorPlaceholder"
-	TextBox13.Parent = Frame177
-	TextBox13.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextBox13.BackgroundTransparency = 1
-	TextBox13.Position = UDim2.new(0, 10, 0, 0)
-	TextBox13.Size = UDim2.new(1, -40, 1, 0)
-	TextBox13.Font = Enum.Font.GothamBlack
-	TextBox13.Text = ""
-	TextBox13.TextSize = 14
-	TextBox13.TextXAlignment = Enum.TextXAlignment.Left
-	TextBox13.ClipsDescendants = true
-	local StringValue = Instance.new("StringValue", TextBox13)
-	StringValue.Value = ""
-	TextBox13.PlaceholderColor3 = Color3.fromRGB(170, 170, 160)
-	TextBox13.PlaceholderText = (spec.Title or (spec.Title or "Demo Title")) .. ": " .. tostring(spec.Default)
-	TextBox13.TextColor3 = Color3.fromRGB(235, 235, 230)
-	ImageLabel58.Name = "ImgDrop"
-	ImageLabel58.Parent = Frame177
-	ImageLabel58.AnchorPoint = Vector2.new(1, 0.5)
-	ImageLabel58.BackgroundTransparency = 1
-	ImageLabel58.BorderColor3 = Color3.fromRGB(27, 42, 53)
-	ImageLabel58.Position = UDim2.new(1, -6, 0.5, 0)
-	ImageLabel58.Size = UDim2.new(0, 15, 0, 15)
-	ImageLabel58.Image = "rbxassetid://6954383209"
-	ImageLabel58.ImageColor3 = Color3.fromRGB(220, 220, 210)
-	TextButton37.Name = "DropdownButton"
-	TextButton37.Parent = Frame177
-	TextButton37.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextButton37.BackgroundTransparency = 1
-	TextButton37.Size = UDim2.new(0, 30, 0, 30)
-	TextButton37.Position = UDim2.new(1, -35, 0, 0)
-	TextButton37.Font = Enum.Font.GothamBold
-	TextButton37.Text = ""
-	TextButton37.TextColor3 = Color3.fromRGB(230, 230, 230)
-	TextButton37.TextSize = 14
-	Frame178.Name = "Dropdownlisttt"
-	Frame178.Parent = Frame176
-	Frame178.BackgroundTransparency = 1
-	Frame178.BorderSizePixel = 0
-	Frame178.Position = UDim2.new(0, 0, 0, 25)
-	Frame178.Size = UDim2.new(1, 0, 0, 25)
-	Frame178.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	ScrollingFrame13.Name = "DropdownScroll"
-	ScrollingFrame13.Parent = Frame178
-	ScrollingFrame13.Active = true
-	ScrollingFrame13.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	ScrollingFrame13.BackgroundTransparency = 1
-	ScrollingFrame13.BorderSizePixel = 0
-	ScrollingFrame13.Size = UDim2.new(1, 0, 1, 0)
-	ScrollingFrame13.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
-	ScrollingFrame13.CanvasSize = UDim2.new(0, 0, 0, 0)
-	ScrollingFrame13.ScrollBarThickness = 5
-	ScrollingFrame13.TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
-	ScrollingFrame13.ScrollingEnabled = true
-	ScrollingFrame13.VerticalScrollBarInset = Enum.ScrollBarInset.Always
-	Frame179.Name = "ScrollContainer"
-	Frame179.Parent = ScrollingFrame13
-	Frame179.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	Frame179.BackgroundTransparency = 1
-	Frame179.Position = UDim2.new(0, 5, 0, 5)
-	Frame179.Size = UDim2.new(1, -15, 1, -5)
-	UIListLayout24.Name = "ScrollContainerList"
-	UIListLayout24.Parent = Frame179
-	UIListLayout24.SortOrder = Enum.SortOrder.LayoutOrder
-	UIListLayout24.Padding = UDim.new(0, 5)
-	local changedSignal33 = UIListLayout24:GetPropertyChangedSignal("AbsoluteContentSize")
-	-- layout-resize (reconstructed)
-	changedSignal33:Connect(function(arg67)
-		ScrollingFrame13.CanvasSize = UDim2.new(0, 0, 0, UIListLayout24.AbsoluteContentSize.Y)
-	end)
-	ScrollingFrame13.CanvasSize = UDim2.new(0, 0, 0, UIListLayout24.AbsoluteContentSize.Y)
-	TextBox13.Changed:Connect(function(value)
-	end)
-	TextBox13.PlaceholderText = (spec.Title or (spec.Title or "Demo Title")) .. ": " .. tostring(spec.Default)
-	TextButton37.MouseButton1Click:Connect(function()
-	end)
-				local Dropdown = {}
-				function Dropdown.SetSubValue(...)
-				end
-				function Dropdown.ClearText()
-					TextBox13.PlaceholderText = "Demo Title: function: 0x0000021264acf820"
-				end
-				function Dropdown.GetNewList(...)
-					StringValue.Value = ""
-	local tween32 = TweenService:Create(Frame178, TweenInfo.new(0), { Size = UDim2.new(1, 0, 0, 0) })
-	tween32:Play()
-	local tween33 = TweenService:Create(Frame175, TweenInfo.new(0), { Size = UDim2.new(1, 0, 0, 25) })
-	tween33:Play()
-	local tween34 = TweenService:Create(ImageLabel58, TweenInfo.new(0), { Rotation = 0 })
-	tween34:Play()
-	Frame179:GetChildren()
-				end
-				function Dropdown.SetValue(...)
-				end
-				function Dropdown.rf(...)
-					Frame179:GetChildren()
-				end
-				return Dropdown
-			end
-			function Sec.CreateButton(spec, cb)
-				spec = spec or {}
-				cb = cb or function() end
-				local Frame207 = Instance.new("Frame")
-	local Frame208 = Instance.new("Frame")
-	local UICorner98 = Instance.new("UICorner")
-	local Frame209 = Instance.new("Frame")
-	local UICorner99 = Instance.new("UICorner")
-	local TextLabel57 = Instance.new("TextLabel")
-	local Frame210 = Instance.new("Frame")
-	local UICorner100 = Instance.new("UICorner")
-	local UIScale = Instance.new("UIScale")
-	local UIGradient33 = Instance.new("UIGradient")
-	local Frame211 = Instance.new("Frame")
-	local UICorner101 = Instance.new("UICorner")
-	local ImageLabel60 = Instance.new("ImageLabel")
-	local TextButton43 = Instance.new("TextButton")
-	Frame207.Name = (spec.Title or (spec.Title or "Demo Title")) .. "_Row"
-	Frame207.Parent = Frame143
-	Frame207.BackgroundTransparency = 1
-	Frame207.Size = UDim2.new(1, 0, 0, 40)
-	Frame208.Name = "RowBG"
-	Frame208.Parent = Frame207
-	Frame208.AnchorPoint = Vector2.new(0.5, 0.5)
-	Frame208.Position = UDim2.new(0.5, 0, 0.5, 0)
-	Frame208.Size = UDim2.new(1, -10, 1, 0)
-	Frame208.BackgroundColor3 = Color3.fromRGB(38, 38, 46)
-	Frame208.BackgroundTransparency = 0.25
-	UICorner98.CornerRadius = UDim.new(0, 10)
-	UICorner98.Parent = Frame208
-	Frame209.Name = "RowHover"
-	Frame209.Parent = Frame208
-	Frame209.BackgroundColor3 = Color3.fromRGB(48, 48, 56)
-	Frame209.BackgroundTransparency = 1
-	Frame209.Size = UDim2.new(1, 0, 1, 0)
-	Frame209.ZIndex = 1
-	UICorner99.CornerRadius = UDim.new(0, 10)
-	UICorner99.Parent = Frame209
-	TextLabel57.Name = "TextColor"
-	TextLabel57.Parent = Frame208
-	TextLabel57.BackgroundTransparency = 1
-	TextLabel57.Position = UDim2.new(0, 12, 0, 0)
-	TextLabel57.Size = UDim2.new(1, -110, 1, 0)
-	TextLabel57.Font = Enum.Font.GothamBold
-	TextLabel57.Text = (spec.Title or "Demo Title")
-	TextLabel57.TextSize = 14
-	TextLabel57.TextXAlignment = Enum.TextXAlignment.Left
-	TextLabel57.TextColor3 = Color3.fromRGB(235, 235, 230)
-	TextLabel57.TextStrokeTransparency = 0.85
-	Frame210.Name = "ClickArea"
-	Frame210.Parent = Frame208
-	Frame210.AnchorPoint = Vector2.new(1, 0.5)
-	Frame210.Position = UDim2.new(1, -8, 0.5, 0)
-	Frame210.Size = UDim2.new(0, 94, 0, 30)
-	Frame210.BackgroundTransparency = 0
-	UICorner100.CornerRadius = UDim.new(0, 12)
-	UICorner100.Parent = Frame210
-	UIGradient33.Parent = Frame210
-	UIGradient33.Rotation = 90
-	UIGradient33.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 241, 196)), ColorSequenceKeypoint.new(0.65, Color3.fromRGB(255, 219, 120)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 198, 92)) })
-	ImageLabel60.Parent = Frame210
-	ImageLabel60.BackgroundTransparency = 1
-	ImageLabel60.Image = "rbxassetid://5028857084"
-	ImageLabel60.ImageTransparency = 0.55
-	ImageLabel60.ScaleType = Enum.ScaleType.Slice
-	ImageLabel60.SliceCenter = Rect.new(24, 24, 276, 276)
-	ImageLabel60.Size = UDim2.new(1, 14, 1, 14)
-	ImageLabel60.Position = UDim2.new(0.5, 0, 0.5, 0)
-	ImageLabel60.AnchorPoint = Vector2.new(0.5, 0.5)
-	ImageLabel60.ZIndex = -1
-	Frame211.Parent = Frame210
-	Frame211.BackgroundTransparency = 0.85
-	Frame211.Size = UDim2.new(1, -6, 0, 10)
-	Frame211.Position = UDim2.new(0.5, 0, 0, 2)
-	Frame211.AnchorPoint = Vector2.new(0.5, 0)
-	Frame211.ZIndex = 1
-	Frame211.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	UICorner101.CornerRadius = UDim.new(0, 10)
-	UICorner101.Parent = Frame211
-	UIScale.Parent = Frame210
-	UIScale.Scale = 1
-	TextButton43.Name = "Button"
-	TextButton43.Parent = Frame210
-	TextButton43.BackgroundTransparency = 1
-	TextButton43.Size = UDim2.new(1, 0, 1, 0)
-	TextButton43.AutoButtonColor = false
-	TextButton43.Font = Enum.Font.GothamBold
-	TextButton43.Text = "Click"
-	TextButton43.TextSize = 13
-	TextButton43.TextColor3 = Color3.fromRGB(25, 28, 36)
-	TextButton43.TextXAlignment = Enum.TextXAlignment.Center
-	TweenService:Create(UIScale, TweenInfo.new(0.12), { Scale = 1.05 })
-	TweenService:Create(UIScale, TweenInfo.new(0.12), { Scale = 1 })
-	TweenService:Create(Frame209, TweenInfo.new(0.12), { BackgroundTransparency = 0.94 })
-	TweenService:Create(Frame209, TweenInfo.new(0.12), { BackgroundTransparency = 1 })
-	TweenService:Create(UIGradient33, TweenInfo.new(0.15), { Rotation = 75 })
-	TweenService:Create(UIGradient33, TweenInfo.new(0.15), { Rotation = 90 })
-	TextButton43.MouseEnter:Connect(function(arg69)
-	end)
-	TextButton43.MouseLeave:Connect(function(arg70)
-	end)
-	TextButton43.MouseButton1Down:Connect(function(x9, y9)
-	end)
-				return {}
-			end
-			function Sec.CreateLabel(spec)
-				spec = spec or {}
-				local Frame197 = Instance.new("Frame")
-	local Frame198 = Instance.new("Frame")
-	local UICorner90 = Instance.new("UICorner")
-	local UIStroke29 = Instance.new("UIStroke")
-	local TextLabel53 = Instance.new("TextLabel")
-	Frame197.Name = "LabelFrame"
-	Frame197.Parent = Frame143
-	Frame197.BackgroundTransparency = 1
-	Frame197.Size = UDim2.new(1, 0, 0, 0)
-	Frame197.AutomaticSize = Enum.AutomaticSize.Y
-	Frame198.Name = "LabelBG"
-	Frame198.Parent = Frame197
-	Frame198.AnchorPoint = Vector2.new(0.5, 0)
-	Frame198.Position = UDim2.new(0.5, 0, 0, 0)
-	Frame198.Size = UDim2.new(1, -10, 0, -10)
-	Frame198.BackgroundColor3 = Color3.fromRGB(38, 38, 46)
-	Frame198.AutomaticSize = Enum.AutomaticSize.Y
-	Frame198.BackgroundTransparency = 0.25
-	UICorner90.CornerRadius = UDim.new(0, 6)
-	UICorner90.Parent = Frame198
-	UIStroke29.Parent = Frame198
-	UIStroke29.Thickness = 1
-	UIStroke29.Transparency = 0.7
-	UIStroke29.Color = Color3.fromRGB(90, 90, 70)
-	TextLabel53.Name = "TextColor"
-	TextLabel53.Parent = Frame198
-	TextLabel53.BackgroundTransparency = 1
-	TextLabel53.Position = UDim2.new(0, 12, 0, 6)
-	TextLabel53.Size = UDim2.new(1, -24, 1, -12)
-	TextLabel53.Font = Enum.Font.GothamSemibold
-	TextLabel53.Text = (spec.Title or "Demo Title")
-	TextLabel53.TextSize = 14
-	TextLabel53.TextXAlignment = Enum.TextXAlignment.Left
-	TextLabel53.AutomaticSize = Enum.AutomaticSize.Y
-	TextLabel53.TextWrapped = true
-	TextLabel53.TextColor3 = Color3.fromRGB(240, 240, 230)
-	TextLabel53.TextStrokeTransparency = 0.85
-				local Label = {}
-				function Label.GetText()
-				end
-				function Label.SetText(t)
-					TextLabel53.Text = {
-		Title = "Demo Title",
-		Desc = "Demo description",
-		Default = true,
-		Key = "X",
-		List = { "Option A", "Option B" },
-		Max = 100,
-		Min = 0,
-		Number = false,
-		Page_Name = "DemoPage",
-		Page_Title = "Demo Page",
-		Placeholder = "Type here",
-		Precise = true,
-		Search = true,
-		Selected = false,
-		ShowTime = 5
-	}
-				end
-				function Label.Highlight(...)
-					local tween38 = TweenService:Create(UIStroke29, TweenInfo.new(0.25), {
-		Color = {
-			Title = "Demo Title",
-			Desc = "Demo description",
-			Default = true,
-			Key = "X",
-			List = { "Option A", "Option B" },
-			Max = 100,
-			Min = 0,
-			Number = false,
-			Page_Name = "DemoPage",
-			Page_Title = "Demo Page",
-			Placeholder = "Type here",
-			Precise = true,
-			Search = true,
-			Selected = false,
-			ShowTime = 5
-		},
-		Transparency = 0.2
-	})
-	tween38:Play()
-	local tween39 = TweenService:Create(Frame198, TweenInfo.new(0.25), { BackgroundTransparency = 0.15 })
-	tween39:Play()
-				end
-				function Label.SetColor(...)
-					TextLabel53.TextColor3 = {
-		Title = "Demo Title",
-		Desc = "Demo description",
-		Default = true,
-		Key = "X",
-		List = { "Option A", "Option B" },
-		Max = 100,
-		Min = 0,
-		Number = false,
-		Page_Name = "DemoPage",
-		Page_Title = "Demo Page",
-		Placeholder = "Type here",
-		Precise = true,
-		Search = true,
-		Selected = false,
-		ShowTime = 5
-	}
-				end
-				return Label
-			end
-			function Sec.CreateBox(spec, cb)
-				spec = spec or {}
-				cb = cb or function() end
-				local Frame222 = Instance.new("Frame")
-	local UICorner112 = Instance.new("UICorner")
-	local Frame223 = Instance.new("Frame")
-	local UICorner113 = Instance.new("UICorner")
-	local TextLabel60 = Instance.new("TextLabel")
-	local Frame224 = Instance.new("Frame")
-	local UICorner114 = Instance.new("UICorner")
-	local TextBox16 = Instance.new("TextBox")
-	local Frame225 = Instance.new("Frame")
-	local UICorner115 = Instance.new("UICorner")
-	Frame222.Name = "BoxFrame"
-	Frame222.Parent = Frame143
-	Frame222.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
-	Frame222.BackgroundTransparency = 1
-	Frame222.Position = UDim2.new(0, 0, 0.208333328, 0)
-	Frame222.Size = UDim2.new(1, 0, 0, 60)
-	UICorner112.CornerRadius = UDim.new(0, 4)
-	UICorner112.Name = "BoxCorner"
-	UICorner112.Parent = Frame222
-	Frame223.Name = "Background1"
-	Frame223.Parent = Frame222
-	Frame223.AnchorPoint = Vector2.new(0.5, 0.5)
-	Frame223.Position = UDim2.new(0.5, 0, 0.5, 0)
-	Frame223.Size = UDim2.new(1, -10, 1, 0)
-	Frame223.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
-	Frame223.BackgroundTransparency = 0.25
-	UICorner113.CornerRadius = UDim.new(0, 4)
-	UICorner113.Name = "ButtonCorner"
-	UICorner113.Parent = Frame223
-	TextLabel60.Name = "TextColor"
-	TextLabel60.Parent = Frame223
-	TextLabel60.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextLabel60.BackgroundTransparency = 1
-	TextLabel60.Position = UDim2.new(0, 10, 0, 0)
-	TextLabel60.Size = UDim2.new(1, -10, 0.5, 0)
-	TextLabel60.Font = Enum.Font.GothamBlack
-	TextLabel60.Text = (spec.Title or "Demo Title")
-	TextLabel60.TextSize = 14
-	TextLabel60.TextXAlignment = Enum.TextXAlignment.Left
-	TextLabel60.TextColor3 = Color3.fromRGB(235, 235, 230)
-	Frame224.Name = "Background2"
-	Frame224.Parent = Frame223
-	Frame224.AnchorPoint = Vector2.new(1, 0.5)
-	Frame224.ClipsDescendants = true
-	Frame224.Position = UDim2.new(1, -5, 0, 40)
-	Frame224.Size = UDim2.new(1, -10, 0, 25)
-	Frame224.BackgroundColor3 = Color3.fromRGB(38, 38, 46)
-	UICorner114.CornerRadius = UDim.new(0, 4)
-	UICorner114.Name = "ButtonCorner"
-	UICorner114.Parent = Frame224
-	TextBox16.Name = "TextColorPlaceholder"
-	TextBox16.Parent = Frame224
-	TextBox16.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextBox16.BackgroundTransparency = 1
-	TextBox16.Position = UDim2.new(0, 5, 0, 0)
-	TextBox16.Size = UDim2.new(1, -5, 1, 0)
-	TextBox16.Font = Enum.Font.GothamBold
-	TextBox16.PlaceholderText = (spec.Placeholder or "Type here")
-	TextBox16.Text = ""
-	TextBox16.TextSize = 14
-	TextBox16.TextXAlignment = Enum.TextXAlignment.Left
-	TextBox16.PlaceholderColor3 = Color3.fromRGB(170, 170, 160)
-	TextBox16.TextColor3 = Color3.fromRGB(235, 235, 230)
-	Frame225.Name = "TextNSBoxLineeeee"
-	Frame225.Parent = Frame224
-	Frame225.BackgroundTransparency = 1
-	Frame225.Position = UDim2.new(0, 0, 1, -2)
-	Frame225.Size = UDim2.new(1, 0, 0, 6)
-	Frame225.BackgroundColor3 = Color3.fromRGB(255, 214, 94)
-	UICorner115.CornerRadius = UDim.new(1, 0)
-	UICorner115.Parent = Frame225
-	TextBox16.Focused:Connect(function(arg75)
-	end)
-	TextBox16.FocusLost:Connect(function(enterPressed3, inputObject3)
-	end)
-	TextBox16.Text = (spec.Default or "")
-				local Box = {}
-				function Box.SetValue(v)
-					TextBox16.Text = {
-		Title = "Demo Title",
-		Desc = "Demo description",
-		Default = true,
-		Key = "X",
-		List = { "Option A", "Option B" },
-		Max = 100,
-		Min = 0,
-		Number = false,
-		Page_Name = "DemoPage",
-		Page_Title = "Demo Page",
-		Placeholder = "Type here",
-		Precise = true,
-		Search = true,
-		Selected = false,
-		ShowTime = 5
-	}
-				end
-				return Box
-			end
-			function Sec.CreateBind(spec, cb)
-				spec = spec or {}
-				cb = cb or function() end
-				local Frame201 = Instance.new("Frame")
-	local UICorner92 = Instance.new("UICorner")
-	local Frame202 = Instance.new("Frame")
-	local UICorner93 = Instance.new("UICorner")
-	local TextLabel55 = Instance.new("TextLabel")
-	Instance.new("TextButton")
-	local Frame203 = Instance.new("Frame")
-	local UICorner94 = Instance.new("UICorner")
-	local TextButton41 = Instance.new("TextButton")
-	Frame201.Name = (spec.Title or (spec.Title or "Demo Title")) .. "bguvl"
-	Frame201.Parent = Frame143
-	Frame201.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
-	Frame201.BackgroundTransparency = 1
-	Frame201.Position = UDim2.new(0, 0, 0.208333328, 0)
-	Frame201.Size = UDim2.new(1, 0, 0, 35)
-	UICorner92.CornerRadius = UDim.new(0, 4)
-	UICorner92.Name = "BindCorner"
-	UICorner92.Parent = Frame201
-	Frame202.Name = "Background1"
-	Frame202.Parent = Frame201
-	Frame202.AnchorPoint = Vector2.new(0.5, 0.5)
-	Frame202.Position = UDim2.new(0.5, 0, 0.5, 0)
-	Frame202.Size = UDim2.new(1, -10, 1, 0)
-	Frame202.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
-	Frame202.BackgroundTransparency = 0.25
-	UICorner93.CornerRadius = UDim.new(0, 4)
-	UICorner93.Name = "ButtonCorner"
-	UICorner93.Parent = Frame202
-	TextLabel55.Name = "TextColor"
-	TextLabel55.Parent = Frame202
-	TextLabel55.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextLabel55.BackgroundTransparency = 1
-	TextLabel55.Position = UDim2.new(0, 10, 0, 0)
-	TextLabel55.Size = UDim2.new(1, -10, 1, 0)
-	TextLabel55.Font = Enum.Font.GothamBlack
-	TextLabel55.Text = (spec.Title or "Demo Title")
-	TextLabel55.TextSize = 14
-	TextLabel55.TextXAlignment = Enum.TextXAlignment.Left
-	TextLabel55.TextColor3 = Color3.fromRGB(235, 235, 230)
-	Frame203.Name = "Background2"
-	Frame203.Parent = Frame202
-	Frame203.AnchorPoint = Vector2.new(1, 0.5)
-	Frame203.Position = UDim2.new(1, -5, 0.5, 0)
-	Frame203.Size = UDim2.new(0, 150, 0, 25)
-	Frame203.BackgroundColor3 = Color3.fromRGB(38, 38, 46)
-	UICorner94.CornerRadius = UDim.new(0, 4)
-	UICorner94.Name = "ButtonCorner"
-	UICorner94.Parent = Frame203
-	TextButton41.Name = "Bindkey"
-	TextButton41.Parent = Frame203
-	TextButton41.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextButton41.BackgroundTransparency = 1
-	TextButton41.Size = UDim2.new(1, 0, 1, 0)
-	TextButton41.Font = Enum.Font.GothamBold
-	TextButton41.Text = "true"
-	TextButton41.TextSize = 14
-	TextButton41.TextColor3 = Color3.fromRGB(235, 235, 230)
-	TextButton41.MouseButton1Click:Connect(function()
-	end)
-	UserInputService.InputBegan:Connect(function(input22, gameProcessed22)
-	end)
-				return {}
-			end
-			return Sec
-		end
-		return Page
-	end
-	return Main
+Context.NotiGui = Instance.new("ScreenGui")
+Context.NotiGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+Context.NotiGui.Name = "UI Library Notification"
+Context.HideGui = Instance.new("ScreenGui")
+Context.HideGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+Context.HideGui.Name = "UI Library Button"
+local textButton = Instance.new("TextButton", Context.HideGui)
+textButton.BackgroundTransparency = 1
+textButton.Text = ""
+textButton.AnchorPoint = Vector2.new(0, 1)
+textButton.Size = UDim2.new(0, 50, 0, 50)
+textButton.Position = UDim2.new(0, 15, 1, -15)
+local frame = Instance.new("Frame", textButton)
+frame.AnchorPoint = Vector2.new(0, 1)
+frame.Size = UDim2.new(0, 50, 0, 50)
+frame.Position = UDim2.new(0, 0, 1, 0)
+frame.Name = "dut dit"
+frame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+local uiToggled = getgenv().UIToggled
+local backgroundTransparency = uiToggled and 0 or 0.25
+frame.BackgroundTransparency = backgroundTransparency
+local imageLabel = Instance.new("ImageLabel", textButton)
+imageLabel.AnchorPoint = Vector2.new(0, 0)
+imageLabel.Image = getgenv().UIColor["Logo Image"] or ""
+imageLabel.BackgroundTransparency = 1
+local udim = UDim2.new
+local uiToggled2 = getgenv().UIToggled
+local item = uiToggled2
+
+if uiToggled2 then
+    local useAltTheme = getgenv().T1
+    item = useAltTheme and 30 or 40
 end
 
-function A.CreateNoti(spec)
-	spec = spec or {}
-	getgenv().TitleNameNoti = (spec.Title or "Demo Title")
-	local Frame45 = Instance.new("Frame")
-	local Frame46 = Instance.new("Frame")
-	local UICorner20 = Instance.new("UICorner")
-	local Frame47 = Instance.new("Frame")
-	local ImageLabel24 = Instance.new("ImageLabel")
-	local UICorner21 = Instance.new("UICorner")
-	local TextLabel14 = Instance.new("TextLabel")
-	local Frame48 = Instance.new("Frame")
-	local ImageLabel25 = Instance.new("ImageLabel")
-	local TextButton9 = Instance.new("TextButton")
-	local TextLabel15 = Instance.new("TextLabel")
-	Frame45.Name = "NotiFrame"
-	Frame45.Parent = Frame2
-	Frame45.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	Frame45.BackgroundTransparency = 1
-	Frame45.ClipsDescendants = true
-	Frame45.Position = UDim2.new(0, 0, 0, 0)
-	Frame45.Size = UDim2.new(1, 0, 0, 0)
-	Frame45.AutomaticSize = Enum.AutomaticSize.Y
-	Frame46.Name = "Noticontainer"
-	Frame46.Parent = Frame45
-	Frame46.Position = UDim2.new(1, 0, 0, 0)
-	Frame46.Size = UDim2.new(1, 0, 1, 6)
-	Frame46.AutomaticSize = Enum.AutomaticSize.Y
-	Frame46.BackgroundColor3 = Color3.fromRGB(48, 48, 56)
-	UICorner20.CornerRadius = UDim.new(0, 4)
-	UICorner20.Parent = Frame46
-	Frame47.Name = "Topnoti"
-	Frame47.Parent = Frame46
-	Frame47.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	Frame47.BackgroundTransparency = 1
-	Frame47.Position = UDim2.new(0, 0, 0, 5)
-	Frame47.Size = UDim2.new(1, 0, 0, 25)
-	ImageLabel24.Name = "Ruafimg"
-	ImageLabel24.Parent = Frame47
-	ImageLabel24.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	ImageLabel24.BackgroundTransparency = 1
-	ImageLabel24.Position = UDim2.new(0, 5, 0, 0)
-	ImageLabel24.Size = UDim2.new(0, 25, 0, 25)
-	ImageLabel24.Image = "rbxassetid://5009915795"
-	UICorner21.CornerRadius = UDim.new(1, 0)
-	UICorner21.Name = "RuafimgCorner"
-	UICorner21.Parent = ImageLabel24
-	TextLabel14.Text = "<font color=\"rgb(255,214,94)\">Banana Cat Hub</font> " .. (spec.Title or "Demo Title")
-	TextLabel14.Name = "TextLabelNoti"
-	TextLabel14.Parent = Frame47
-	TextLabel14.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextLabel14.BackgroundTransparency = 1
-	TextLabel14.Position = UDim2.new(0, 35, 0, 0)
-	TextLabel14.Size = UDim2.new(1, -35, 1, 0)
-	TextLabel14.Font = Enum.Font.GothamBold
-	TextLabel14.TextSize = 14
-	TextLabel14.TextWrapped = true
-	TextLabel14.TextXAlignment = Enum.TextXAlignment.Left
-	TextLabel14.RichText = true
-	TextLabel14.TextColor3 = Color3.fromRGB(235, 235, 230)
-	Frame48.Name = "CloseContainer"
-	Frame48.Parent = Frame47
-	Frame48.AnchorPoint = Vector2.new(1, 0.5)
-	Frame48.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	Frame48.BackgroundTransparency = 1
-	Frame48.Position = UDim2.new(1, -4, 0.5, 0)
-	Frame48.Size = UDim2.new(0, 22, 0, 22)
-	ImageLabel25.Name = "CloseImage"
-	ImageLabel25.Parent = Frame48
-	ImageLabel25.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	ImageLabel25.BackgroundTransparency = 1
-	ImageLabel25.Size = UDim2.new(1, 0, 1, 0)
-	ImageLabel25.Image = "rbxassetid://3926305904"
-	ImageLabel25.ImageRectOffset = Vector2.new(284, 4)
-	ImageLabel25.ImageRectSize = Vector2.new(24, 24)
-	ImageLabel25.ImageColor3 = Color3.fromRGB(240, 240, 230)
-	TextButton9.Parent = Frame48
-	TextButton9.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextButton9.BackgroundTransparency = 1
-	TextButton9.Size = UDim2.new(1, 0, 1, 0)
-	TextButton9.Font = Enum.Font.SourceSans
-	TextButton9.Text = ""
-	TextButton9.TextColor3 = Color3.fromRGB(0, 0, 0)
-	TextButton9.TextSize = 14
-	TextLabel15.Name = "TextColor"
-	TextLabel15.Parent = Frame46
-	TextLabel15.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
-	TextLabel15.BackgroundTransparency = 1
-	TextLabel15.Position = UDim2.new(0, 10, 0, 35)
-	TextLabel15.Size = UDim2.new(1, -15, 0, 0)
-	TextLabel15.Font = Enum.Font.GothamBold
-	TextLabel15.Text = (spec.Desc or "Demo description")
-	TextLabel15.TextSize = 14
-	TextLabel15.TextXAlignment = Enum.TextXAlignment.Left
-	TextLabel15.RichText = true
-	TextLabel15.TextColor3 = Color3.fromRGB(235, 235, 230)
-	TextLabel15.AutomaticSize = Enum.AutomaticSize.Y
-	TextLabel15.TextWrapped = true
-	local tween20 = TweenService:Create(Frame46, TweenInfo.new(0), { Position = UDim2.new(0, 0, 0, 0) })
-	tween20:Play()
-	TextButton9.MouseEnter:Connect(function(arg15)
-	end)
-	TextButton9.MouseLeave:Connect(function(arg16)
-	end)
-	TextButton9.MouseButton1Click:Connect(function()
-	end)
-	spawn(function(...)
-		wait(5)
-		local tween21 = TweenService:Create(Frame46, TweenInfo.new(0), { Position = UDim2.new(1, 0, 0, 0) })
-		tween21:Play()
-		wait(0.25)
-		Frame45:Destroy()
-	end)
+if not item then
+    local useAltTheme = getgenv().T1
+    item = useAltTheme and 25 or 30
 end
 
-function A.DestroyUI()
-	game.CoreGui:FindFirstChild("Nousigi Hub GUI")
-	local children6 = game.CoreGui:GetChildren()
-	for i6, v6 in ipairs(children6) do
-		v6:Destroy()
-	end
+local uiToggled3 = getgenv().UIToggled
+local data = uiToggled3
+
+if uiToggled3 then
+    local useAltTheme = getgenv().T1
+    data = useAltTheme and 30 or 40
 end
 
-function A.ToggleUI()
-	getgenv().UIToggled = true
-	local tween16 = TweenService:Create(ImageLabel, TweenInfo.new(0), { Size = UDim2.new(0, 40, 0, 40) })
-	tween16:Play()
-	local tween17 = TweenService:Create(Frame, TweenInfo.new(0), { BackgroundTransparency = 0 })
-	tween17:Play()
-	game.CoreGui:FindFirstChild("Nousigi Hub GUI")
-	local children4 = game.CoreGui:GetChildren()
-	for i4, v4 in ipairs(children4) do
-	end
+if not data then
+    local useAltTheme = getgenv().T1
+    data = useAltTheme and 25 or 30
 end
 
-function A.RegisterOption(...)
-	-- internal options registry; never called by consumers in the wild
-	return nil
+imageLabel.Size = udim(0, item, 0, data)
+imageLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+imageLabel.Position = UDim2.new(0.5, 0, 0.5, 0)
+local uiCorner = Instance.new("UICorner")
+uiCorner.Parent = frame
+uiCorner.CornerRadius = UDim.new(1, 0)
+
+Library.ToggleUI = function()
+    local env = getgenv()
+    local uiToggled4
+
+    if getgenv().UIToggled then
+        uiToggled4 = false
+    else
+        uiToggled4 = true
+    end
+
+    env.UIToggled = uiToggled4
+    local uiToggled5 = getgenv().UIToggled
+    local value = uiToggled5
+
+    if uiToggled5 then
+        local useAltTheme = getgenv().T1
+        value = useAltTheme and 30 or 40
+    end
+
+    if not value then
+        local useAltTheme = getgenv().T1
+        value = useAltTheme and 25 or 30
+    end
+
+    TweenService:Create(imageLabel, TweenInfo.new(0), { Size = UDim2.new(0, value, 0, value) }):Play()
+    local create = TweenService.Create
+    local tweenInfo = TweenInfo.new(0)
+    local data = {}
+    local uiToggled6 = getgenv().UIToggled
+    local backgroundTransparency2 = uiToggled6 and 0 or 0.25
+    data.BackgroundTransparency = backgroundTransparency2
+    create(TweenService, frame, tweenInfo, data):Play()
+
+    if game.CoreGui:FindFirstChild("UI Library") then
+        for index, child in ipairs(game.CoreGui:GetChildren()) do
+            if child.Name == "UI Library" then
+                child.Enabled = getgenv().UIToggled
+            end
+        end
+    end
 end
 
-return A
+Library.DestroyUI = function()
+    if game.CoreGui:FindFirstChild("UI Library") then
+        for index, child in ipairs(game.CoreGui:GetChildren()) do
+            if string.find(child.Name, "UI Library") then
+                child:Destroy()
+            end
+        end
+    end
+end
+
+game:GetService("UserInputService")
+local isEnabled = false
+local payload = nil
+local position = nil
+local position2 = nil
+local amount = 0
+
+local function dragTo(value)
+    local entry = value.Position - position
+    textButton.Position =
+        UDim2.new(position2.X.Scale, position2.X.Offset + entry.X, position2.Y.Scale, position2.Y.Offset + entry.Y)
+end
+
+textButton.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        amount = tick()
+        position = input.Position
+        position2 = textButton.Position
+
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                isEnabled = false
+                amount = 0
+            end
+        end)
+    end
+end)
+
+textButton.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        isEnabled = false
+        amount = 0
+    end
+end)
+
+textButton.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        payload = input
+    end
+end)
+
+RunService.RenderStepped:Connect(function()
+    if amount > 0 and tick() - amount >= 0.1 and not isEnabled then
+        isEnabled = true
+    end
+
+    if isEnabled and payload then
+        dragTo(payload)
+    end
+end)
+
+textButton.MouseButton1Click:Connect(function()
+    Library.ToggleUI()
+end)
+
+local notiContainer = Instance.new("Frame")
+local uiListLayout = Instance.new("UIListLayout")
+notiContainer.Name = "NotiContainer"
+notiContainer.Parent = Context.NotiGui
+notiContainer.AnchorPoint = Vector2.new(1, 1)
+notiContainer.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+notiContainer.BackgroundTransparency = 1
+notiContainer.Position = UDim2.new(1, -5, 1, -5)
+notiContainer.Size = UDim2.new(0, 350, 1, -10)
+uiListLayout.Name = "NotiList"
+uiListLayout.Parent = notiContainer
+uiListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+uiListLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+uiListLayout.Padding = UDim.new(0, 5)
+Context.Gui.Parent = game:GetService("CoreGui")
+Context.NotiGui.Parent = game:GetService("CoreGui")
+Context.HideGui.Parent = game:GetService("CoreGui")
+
+Context.Getcolor = function(value)
+    return {
+        math.floor(value.r * 255),
+        math.floor(value.g * 255),
+        math.floor(value.b * 255),
+    }
+end
+
+local function pushNotification(value)
+    local env = getgenv()
+    local title = value.Title
+    local titleNameNoti = title or ""
+    env.TitleNameNoti = titleNameNoti
+    local desc = value.Desc
+    local showTime = value.ShowTime
+    local extra = showTime or 10
+    local notiFrame = Instance.new("Frame")
+    local noticontainer = Instance.new("Frame")
+    local corner = Instance.new("UICorner")
+    local topnoti = Instance.new("Frame")
+    local ruafimg = Instance.new("ImageLabel")
+    local ruafimgCorner = Instance.new("UICorner")
+    local textLabel = Instance.new("TextLabel")
+    local closeContainer = Instance.new("Frame")
+    local closeImage = Instance.new("ImageLabel")
+    local button = Instance.new("TextButton")
+    local textColor = Instance.new("TextLabel")
+    notiFrame.Name = "NotiFrame"
+    notiFrame.Parent = notiContainer
+    notiFrame.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+    notiFrame.BackgroundTransparency = 1
+    notiFrame.ClipsDescendants = true
+    notiFrame.Position = UDim2.new(0, 0, 0, 0)
+    notiFrame.Size = UDim2.new(1, 0, 0, 0)
+    notiFrame.AutomaticSize = Enum.AutomaticSize.Y
+    noticontainer.Name = "Noticontainer"
+    noticontainer.Parent = notiFrame
+    noticontainer.Position = UDim2.new(1, 0, 0, 0)
+    noticontainer.Size = UDim2.new(1, 0, 1, 6)
+    noticontainer.AutomaticSize = Enum.AutomaticSize.Y
+    noticontainer.BackgroundColor3 = getgenv().UIColor["Background 3 Color"]
+    corner.CornerRadius = UDim.new(0, 4)
+    corner.Parent = noticontainer
+    topnoti.Name = "Topnoti"
+    topnoti.Parent = noticontainer
+    topnoti.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+    topnoti.BackgroundTransparency = 1
+    topnoti.Position = UDim2.new(0, 0, 0, 5)
+    topnoti.Size = UDim2.new(1, 0, 0, 25)
+    ruafimg.Name = "Ruafimg"
+    ruafimg.Parent = topnoti
+    ruafimg.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+    ruafimg.BackgroundTransparency = 1
+    local udim = UDim2.new
+    local useAltTheme = getgenv().T1
+    local amount = useAltTheme and 5 or 0
+    ruafimg.Position = udim(0, 5, 0, amount)
+    local position = UDim2.new
+    local altTheme = getgenv().T1
+    local total = altTheme and 30 or 25
+    local other = getgenv().T1
+    local offset = other and 15 or 25
+    ruafimg.Size = position(0, total, 0, offset)
+    ruafimg.Image = getgenv().UIColor["Logo Image"] or ""
+    ruafimgCorner.CornerRadius = UDim.new(1, 0)
+    ruafimgCorner.Name = "RuafimgCorner"
+    ruafimgCorner.Parent = ruafimg
+    textLabel.Text = '<font color="rgb('
+        .. (tostring(Context.Getcolor(getgenv().UIColor["Title Text Color"])[1]) .. "," .. tostring(
+            Context.Getcolor(getgenv().UIColor["Title Text Color"])[2]
+        ) .. "," .. tostring(Context.Getcolor(getgenv().UIColor["Title Text Color"])[3]))
+        .. ')">'
+        .. tostring(getgenv().TitleNameNoti)
+        .. "</font>"
+    textLabel.Name = "TextLabelNoti"
+    textLabel.Parent = topnoti
+    textLabel.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+    textLabel.BackgroundTransparency = 1
+    local dimensions = UDim2.new
+    local alt = getgenv().T1
+    local delay = alt and 40 or 35
+    textLabel.Position = dimensions(0, delay, 0, 0)
+    local secondary = UDim2.new
+    local detail = getgenv().T1
+    local duration = detail and -40 or -35
+    textLabel.Size = secondary(1, duration, 1, 0)
+    textLabel.Font = Enum.Font.GothamBold
+    textLabel.TextSize = 14
+    textLabel.TextWrapped = true
+    textLabel.TextXAlignment = Enum.TextXAlignment.Left
+    textLabel.RichText = true
+    textLabel.TextColor3 = getgenv().UIColor["GUI Text Color"]
+    closeContainer.Name = "CloseContainer"
+    closeContainer.Parent = topnoti
+    closeContainer.AnchorPoint = Vector2.new(1, 0.5)
+    closeContainer.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+    closeContainer.BackgroundTransparency = 1
+    closeContainer.Position = UDim2.new(1, -4, 0.5, 0)
+    closeContainer.Size = UDim2.new(0, 22, 0, 22)
+    closeImage.Name = "CloseImage"
+    closeImage.Parent = closeContainer
+    closeImage.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+    closeImage.BackgroundTransparency = 1
+    closeImage.Size = UDim2.new(1, 0, 1, 0)
+    closeImage.Image = "rbxassetid://3926305904"
+    closeImage.ImageRectOffset = Vector2.new(284, 4)
+    closeImage.ImageRectSize = Vector2.new(24, 24)
+    closeImage.ImageColor3 = getgenv().UIColor["Search Icon Color"]
+    button.Parent = closeContainer
+    button.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+    button.BackgroundTransparency = 1
+    button.Size = UDim2.new(1, 0, 1, 0)
+    button.Font = Enum.Font.SourceSans
+    button.Text = ""
+    button.TextColor3 = Color3.fromRGB(0, 0, 0)
+    button.TextSize = 14
+
+    if desc then
+        textColor.Name = "TextColor"
+        textColor.Parent = noticontainer
+        textColor.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+        textColor.BackgroundTransparency = 1
+        textColor.Position = UDim2.new(0, 10, 0, 35)
+        textColor.Size = UDim2.new(1, -15, 0, 0)
+        textColor.Font = Enum.Font.GothamBold
+        textColor.Text = desc
+        textColor.TextSize = 14
+        textColor.TextXAlignment = Enum.TextXAlignment.Left
+        textColor.RichText = true
+        textColor.TextColor3 = getgenv().UIColor["Text Color"]
+        textColor.AutomaticSize = Enum.AutomaticSize.Y
+        textColor.TextWrapped = true
+    end
+
+    local function removeNotification()
+        TweenService:Create(
+            noticontainer,
+            TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+            { Position = UDim2.new(1, 0, 0, 0) }
+        ):Play()
+        wait(0.25)
+        notiFrame:Destroy()
+    end
+
+    TweenService:Create(
+        noticontainer,
+        TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+        { Position = UDim2.new(0, 0, 0, 0) }
+    ):Play()
+
+    button.MouseEnter:Connect(function()
+        TweenService:Create(closeImage, TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]), {
+            ImageColor3 = getgenv().UIColor["Search Icon Highlight Color"],
+        }):Play()
+    end)
+
+    button.MouseLeave:Connect(function()
+        TweenService:Create(
+            closeImage,
+            TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+            { ImageColor3 = getgenv().UIColor["Search Icon Color"] }
+        ):Play()
+    end)
+
+    button.MouseButton1Click:Connect(function()
+        wait(0.25)
+        removeNotification()
+    end)
+
+    spawn(function()
+        wait(extra)
+        removeNotification()
+    end)
+end
+
+Library.CreateNoti = function(config, force)
+    if not getgenv().Config or force then
+        local ok, result = pcall(function()
+            pushNotification(config)
+        end)
+
+        if result then
+            pcall(function()
+                local StarterGui = game:GetService("StarterGui")
+                local setCore = StarterGui.SetCore
+                local data = { Title = tostring(config.Title or "") }
+                local desc = config.Desc
+                local text = desc or ""
+                data.Text = text
+                data.Icon = "rbxassetid://16791647668"
+                local showTime = config.ShowTime
+                local duration = showTime or 10
+                data.Duration = duration
+                setCore(StarterGui, "SendNotification", data)
+            end)
+        end
+    end
+end
+
+Library.CreateMain = function(config)
+    local word = tostring(config.Title)
+    local text = word or ""
+    local env = getgenv()
+    local desc = config.Desc
+    local mainDesc = desc or ""
+    env.MainDesc = mainDesc
+    cac = false
+    local main = Instance.new("Frame")
+    local maingui = Instance.new("ImageLabel")
+    local mainCorner = Instance.new("UICorner")
+    local topMain = Instance.new("Frame")
+    local image = Instance.new("ImageLabel")
+    local textLabel = Instance.new("TextLabel")
+    local frame = Instance.new("Frame")
+    local corner = Instance.new("UICorner")
+    local scrollingFrame = Instance.new("ScrollingFrame")
+    local listLayout = Instance.new("UIListLayout")
+    local label = Instance.new("TextLabel")
+    local panel = Instance.new("Frame")
+    local uiPageLayout = Instance.new("UIPageLayout")
+    local concacontainer = Instance.new("Frame")
+    local concacmain = Instance.new("Frame")
+    main.Name = "Main"
+    main.Parent = Context.Gui
+    main.BackgroundColor3 = Color3.fromRGB(42, 42, 42)
+    main.BackgroundTransparency = 1
+    main.Position = UDim2.new(0.5, 0, 0.5, 0)
+    main.AnchorPoint = Vector2.new(0.5, 0.5)
+    main.Size = UDim2.new(0, 629, 0, 359)
+    startDrag(main, main)
+    maingui.Name = "maingui"
+    maingui.Parent = main
+    maingui.AnchorPoint = Vector2.new(0.5, 0.5)
+    maingui.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+    maingui.BackgroundTransparency = 1
+    maingui.Position = UDim2.new(0.5, 0, 0.5, 0)
+    maingui.Selectable = true
+    maingui.Size = UDim2.new(1, 30, 1, 30)
+    maingui.Image = "rbxassetid://8068653048"
+    maingui.ScaleType = Enum.ScaleType.Slice
+    maingui.SliceCenter = Rect.new(15, 15, 175, 175)
+    maingui.SliceScale = 1.3
+    maingui.ImageColor3 = getgenv().UIColor["Border Color"]
+    maingui.ImageTransparency = 1
+    maingui.ImageColor3 = getgenv().UIColor["Title Text Color"]
+    textLabel.Text = '<font color="rgb('
+        .. (tostring(Context.Getcolor(getgenv().UIColor["Title Text Color"])[1]) .. "," .. tostring(
+            Context.Getcolor(getgenv().UIColor["Title Text Color"])[2]
+        ) .. "," .. tostring(Context.Getcolor(getgenv().UIColor["Title Text Color"])[3]))
+        .. ')">'
+        .. text
+        .. "</font> "
+        .. getgenv().MainDesc
+    local mainContainer = Instance.new("ImageLabel")
+    mainContainer.Name = "MainContainer"
+    mainContainer.Parent = main
+    mainContainer.BackgroundColor3 = getgenv().UIColor["Background Main Color"]
+    mainContainer.Size = UDim2.new(1, 0, 1, 0)
+    getgenv().ReadyForGuiLoaded = true
+    local shadow = Instance.new("ImageLabel")
+    shadow.Name = "Shadow"
+    shadow.Parent = main
+    shadow.BackgroundTransparency = 1
+    shadow.Image = "rbxassetid://5028857084"
+    shadow.ImageTransparency = 0.35
+    shadow.ScaleType = Enum.ScaleType.Slice
+    shadow.SliceCenter = Rect.new(24, 24, 276, 276)
+    shadow.Size = UDim2.new(1, 40, 1, 40)
+    shadow.Position = UDim2.new(0.5, 0, 0.5, 0)
+    shadow.AnchorPoint = Vector2.new(0.5, 0.5)
+    shadow.ZIndex = mainContainer.ZIndex - 1
+    local uiStroke = Instance.new("UIStroke")
+    uiStroke.Parent = mainContainer
+    uiStroke.Thickness = 1
+    uiStroke.Transparency = 0.35
+    uiStroke.Color = getgenv().UIColor["Border Color"]
+    local uiGradient = Instance.new("UIGradient")
+    uiGradient.Parent = mainContainer
+    uiGradient.Rotation = 90
+
+    uiGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 200, 200)),
+    })
+
+    uiGradient.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.92),
+        NumberSequenceKeypoint.new(1, 0.92),
+    })
+
+    mainCorner.CornerRadius = UDim.new(0, 5)
+    mainCorner.Name = "MainCorner"
+    mainCorner.Parent = mainContainer
+    concacontainer.Name = "Concacontainer"
+    concacontainer.Parent = mainContainer
+    concacontainer.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    concacontainer.BackgroundTransparency = 1
+    concacontainer.ClipsDescendants = true
+    concacontainer.Position = UDim2.new(0, 0, 0, 30)
+    concacontainer.Size = UDim2.new(1, 0, 1, -30)
+    concacmain.Name = "Concacmain"
+    concacmain.Parent = concacontainer
+    concacmain.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    concacmain.BackgroundTransparency = 1
+    concacmain.Selectable = true
+    concacmain.Size = UDim2.new(1, 0, 1, 0)
+    topMain.Name = "TopMain"
+    topMain.Parent = mainContainer
+    topMain.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    topMain.BackgroundTransparency = 1
+    topMain.Size = UDim2.new(1, 0, 0, 25)
+    local topStroke = Instance.new("Frame")
+    topStroke.Name = "TopStroke"
+    topStroke.Parent = topMain
+    topStroke.BackgroundColor3 = getgenv().UIColor["Border Color"]
+    topStroke.BackgroundTransparency = 0.6
+    topStroke.BorderSizePixel = 0
+    topStroke.Position = UDim2.new(0, 0, 1, -1)
+    topStroke.Size = UDim2.new(1, 0, 0, 1)
+    local stroke = Instance.new("UIStroke")
+    stroke.Parent = textLabel
+    stroke.Thickness = 1
+    stroke.Transparency = 0.85
+    stroke.Color = Color3.new(0, 0, 0)
+    image.Name = "Ruafimg"
+    image.Parent = topMain
+    image.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    image.BackgroundTransparency = 1
+    local udim = UDim2.new
+    local useAltTheme = getgenv().T1
+    local amount = useAltTheme and 5 or 0
+    image.Position = udim(0, 5, 0, amount)
+    local position = UDim2.new
+    local altTheme = getgenv().T1
+    local total = altTheme and 30 or 25
+    local extra = getgenv().T1
+    local offset = extra and 15 or 25
+    image.Size = position(0, total, 0, offset)
+    image.Image = getgenv().UIColor["Logo Image"] or ""
+    textLabel.Name = "TextLabelMain"
+    textLabel.Parent = topMain
+    textLabel.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+    textLabel.BackgroundTransparency = 1
+    local dimensions = UDim2.new
+    local other = getgenv().T1
+    local duration = other and 50 or 220
+    textLabel.Position = dimensions(0, duration, 0, 0)
+    local alt = UDim2.new
+    local secondary = getgenv().T1
+    local size = secondary and -40 or -35
+    textLabel.Size = alt(1, size, 1, 0)
+    textLabel.Font = Enum.Font.GothamBold
+    textLabel.RichText = true
+    textLabel.TextSize = 16
+    textLabel.TextWrapped = true
+    textLabel.TextXAlignment = Enum.TextXAlignment.Left
+    textLabel.TextColor3 = getgenv().UIColor["GUI Text Color"]
+    textLabel.Text = '<font color="rgb('
+        .. (tostring(Context.Getcolor(getgenv().UIColor["Title Text Color"])[1]) .. "," .. tostring(
+            Context.Getcolor(getgenv().UIColor["Title Text Color"])[2]
+        ) .. "," .. tostring(Context.Getcolor(getgenv().UIColor["Title Text Color"])[3]))
+        .. ')">'
+        .. text
+        .. "</font> "
+        .. getgenv().MainDesc
+    frame.Name = "Background1"
+    frame.Parent = concacmain
+    frame.Position = UDim2.new(0, 5, 0, 0)
+    frame.Size = UDim2.new(0, 180, 0, 325)
+    frame.BackgroundTransparency = 0.1
+    frame.BackgroundColor3 = getgenv().UIColor["Background 1 Color"]
+    local border = Instance.new("UIStroke")
+    border.Parent = frame
+    border.Thickness = 1
+    border.Transparency = 0.5
+    border.Color = getgenv().UIColor["Border Color"]
+    local gradient = Instance.new("UIGradient")
+    gradient.Parent = frame
+    gradient.Rotation = 90
+    local colorSequence = ColorSequence.new
+    local data = {}
+    local entry = ColorSequenceKeypoint.new(0, getgenv().UIColor["Background 1 Color"])
+    local new = ColorSequenceKeypoint.new
+    local background2Color = getgenv().UIColor["Background 2 Color"]
+    local background1Color = background2Color or getgenv().UIColor["Background 1 Color"]
+    local items = table.pack(new(1, background1Color))
+    data[1] = entry
+    storeList(data, 2, table.unpack(items, 1, items.item))
+    gradient.Color = colorSequence(data)
+
+    gradient.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 0.06),
+        NumberSequenceKeypoint.new(1, 0.12),
+    })
+
+    local uiPadding = Instance.new("UIPadding")
+    uiPadding.Parent = frame
+    uiPadding.PaddingLeft = UDim.new(0, 4)
+    uiPadding.PaddingRight = UDim.new(0, 4)
+    uiPadding.PaddingTop = UDim.new(0, 4)
+    uiPadding.PaddingBottom = UDim.new(0, 4)
+    corner.CornerRadius = UDim.new(0, 4)
+    corner.Parent = frame
+    scrollingFrame.Name = "ControlList"
+    scrollingFrame.Parent = frame
+    scrollingFrame.Active = true
+    scrollingFrame.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+    scrollingFrame.BackgroundTransparency = 1
+    scrollingFrame.BorderColor3 = Color3.fromRGB(27, 42, 53)
+    scrollingFrame.BorderSizePixel = 0
+    scrollingFrame.Position = UDim2.new(0, 0, 0, 30)
+    scrollingFrame.Size = UDim2.new(1, -5, 1, -30)
+    scrollingFrame.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
+    scrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+    scrollingFrame.ScrollBarThickness = 5
+    scrollingFrame.TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
+    listLayout.Parent = scrollingFrame
+    listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    listLayout.Padding = UDim.new(0, 5)
+    label.Name = "GUITextColor"
+    label.Parent = frame
+    label.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+    label.BackgroundTransparency = 1
+    label.Position = UDim2.new(0, 5, 0, 0)
+    label.Size = UDim2.new(1, 0, 0, 25)
+    label.Font = Enum.Font.GothamBold
+    label.Text = text
+    label.TextSize = 14
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.TextColor3 = getgenv().UIColor["GUI Text Color"]
+    panel.Name = "MainPage"
+    panel.Parent = concacmain
+    panel.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+    panel.BackgroundTransparency = 1
+    panel.ClipsDescendants = true
+    panel.Position = UDim2.new(0, 190, 0, 0)
+    panel.Size = UDim2.new(0, 435, 0, 325)
+    uiPageLayout.Name = "UIPage"
+    uiPageLayout.Parent = panel
+    uiPageLayout.FillDirection = Enum.FillDirection.Vertical
+    uiPageLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    uiPageLayout.EasingDirection = Enum.EasingDirection.InOut
+    uiPageLayout.EasingStyle = Enum.EasingStyle.Quart
+    uiPageLayout.Padding = UDim.new(0, 10)
+    uiPageLayout.TweenTime = getgenv().UIColor["Tween Animation 1 Speed"]
+    local pageSearch = Instance.new("Frame")
+    local rounding = Instance.new("UICorner")
+    local searchFrame = Instance.new("Frame")
+    local searchIcon = Instance.new("ImageLabel")
+    local textBox = Instance.new("TextBox")
+    pageSearch.Name = "PageSearch"
+    pageSearch.Parent = frame
+    pageSearch.AnchorPoint = Vector2.new(1, 0)
+    pageSearch.BackgroundColor3 = getgenv().UIColor["Background 2 Color"]
+    pageSearch.Position = UDim2.new(1, -5, 0, 5)
+    pageSearch.Size = UDim2.new(0, frame.AbsoluteSize.X - 10, 0, 25)
+    pageSearch.ClipsDescendants = true
+    rounding.CornerRadius = UDim.new(0, 4)
+    rounding.Parent = pageSearch
+    searchFrame.Name = "SearchFrame"
+    searchFrame.Parent = pageSearch
+    searchFrame.BackgroundTransparency = 1
+    searchFrame.Size = UDim2.new(0, 25, 1, 0)
+    searchIcon.Name = "SearchIcon"
+    searchIcon.Parent = searchFrame
+    searchIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+    searchIcon.Position = UDim2.new(0.5, 0, 0.5, 0)
+    searchIcon.Size = UDim2.new(0, 16, 0, 16)
+    searchIcon.BackgroundTransparency = 1
+    searchIcon.Image = "rbxassetid://8154282545"
+    searchIcon.ImageColor3 = getgenv().UIColor["Search Icon Color"]
+    textBox.Name = "SearchBox"
+    textBox.Parent = pageSearch
+    textBox.BackgroundTransparency = 1
+    textBox.Position = UDim2.new(0, 30, 0, 0)
+    textBox.Size = UDim2.new(1, -30, 1, 0)
+    textBox.Font = Enum.Font.GothamBold
+    textBox.Text = ""
+    textBox.TextSize = 14
+    textBox.TextXAlignment = Enum.TextXAlignment.Left
+    textBox.PlaceholderText = "Search section or Function..."
+    textBox.PlaceholderColor3 = getgenv().UIColor["Placeholder Text Color"]
+    textBox.TextColor3 = getgenv().UIColor["Text Color"]
+    local result = nil
+    local removeNotification
+
+    removeNotification = function(value)
+        local data = {}
+        local entry, item, result = pairs(value:GetChildren())
+        local payload = result
+        local record = entry
+        local temp = item
+
+        while true do
+            local value, entry = record(temp, payload)
+            if value == nil then
+                break
+            end
+
+            if entry:IsA("TextLabel") then
+                table.insert(data, entry)
+            end
+
+            local item = removeNotification(entry)
+
+            for index, value in pairs(item) do
+                table.insert(data, value)
+            end
+
+            payload = value
+        end
+
+        return data
+    end
+
+    textBox:GetPropertyChangedSignal("Text"):Connect(function()
+        local text = string.lower(textBox.Text)
+        local data = {}
+        local value, entry, item = pairs(panel:GetChildren())
+        local payload = item
+        local record = value
+        local temp = entry
+
+        while true do
+            local value, entry = record(temp, payload)
+            if value == nil then
+                break
+            end
+            payload = value
+
+            if entry:IsA("Frame") and entry:FindFirstChild("PageList") then
+                local isEnabled = false
+                local item, result, record = pairs(entry.PageList:GetChildren())
+                local temp = record
+                local extra = item
+                local other = result
+
+                while true do
+                    local value, entry = extra(other, temp)
+                    if value == nil then
+                        break
+                    end
+                    temp = value
+
+                    if not entry:IsA("UIListLayout") then
+                        local active = false
+                        local topsec = entry:FindFirstChild("Topsec")
+                        local sectiontitle = topsec and entry.Topsec:FindFirstChild("Sectiontitle")
+
+                        if sectiontitle and text ~= "" and string.find(string.lower(sectiontitle.Text), text) then
+                            active = true
+
+                            for index, child in pairs(entry:GetChildren()) do
+                                if child:IsA("Frame") then
+                                    child.Visible = true
+                                end
+                            end
+
+                            temp = value
+                        end
+
+                        local item, result, data = pairs(entry:GetChildren())
+                        local payload = data
+                        local record = item
+                        local extra = result
+
+                        while true do
+                            local value, entry = record(extra, payload)
+                            if value == nil then
+                                break
+                            end
+                            payload = value
+
+                            if entry:IsA("Frame") then
+                                local isEnabled = false
+                                local item = removeNotification(entry)
+
+                                for index, value in pairs(item) do
+                                    if string.find(string.lower(value.Text), text) then
+                                        isEnabled = true
+                                        break
+                                    end
+                                    continue
+                                end
+
+                                payload = value
+                                local visible = text == "" or isEnabled
+                                entry.Visible = visible
+
+                                if entry.Visible then
+                                    active = true
+                                end
+                            end
+                        end
+
+                        local visible = text == "" or active
+                        entry.Visible = visible
+
+                        if entry.Visible then
+                            isEnabled = true
+                        end
+                    end
+                end
+
+                payload = value
+                local visible = text == "" or isEnabled
+                entry.Visible = visible
+
+                if entry.Visible then
+                    table.insert(data, entry)
+                end
+            end
+        end
+
+        for index, child in pairs(scrollingFrame:GetChildren()) do
+            if child:IsA("Frame") then
+                local value = panel:FindFirstChild("Page" .. child.LayoutOrder + 1)
+
+                if value then
+                    child.Visible = value.Visible
+                end
+            end
+        end
+
+        if text == "" then
+            if result then
+                uiPageLayout:JumpTo(result)
+            end
+
+            return
+        end
+
+        if #data == 1 then
+            uiPageLayout:JumpTo(data[1])
+        end
+    end)
+
+    listLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        scrollingFrame.CanvasSize = UDim2.new(0, 0, 0, listLayout.AbsoluteContentSize.Y + 5)
+    end)
+
+    local layoutOrder = -1
+    local layoutOrder2 = -1
+    local count = 1
+
+    return {
+        CreatePage = function(config)
+            local text = tostring(config.Page_Name)
+            local word = tostring(config.Page_Title)
+            layoutOrder2 = layoutOrder2 + 1
+            layoutOrder = layoutOrder + 1
+            local frame = Instance.new("Frame")
+            local row = Instance.new("Frame")
+            local tabNameCorner = Instance.new("UICorner")
+            local entry = Instance.new("Frame")
+            local pageInLine = Instance.new("Frame")
+            local lineCorner = Instance.new("UICorner")
+            local tabTitleContainer = Instance.new("Frame")
+            local gUITextColor = Instance.new("TextLabel")
+            local pageButton = Instance.new("TextButton")
+            frame.Name = text .. "_Control"
+            frame.Parent = scrollingFrame
+            frame.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+            frame.BackgroundTransparency = 1
+            frame.Size = UDim2.new(1, -10, 0, 25)
+            frame.LayoutOrder = layoutOrder
+            row.Parent = frame
+            row.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+            row.BackgroundTransparency = 1
+            row.Position = UDim2.new(0, 5, 0, 0)
+            row.Size = UDim2.new(1, -5, 1, 0)
+            tabNameCorner.CornerRadius = UDim.new(0, 4)
+            tabNameCorner.Name = "TabNameCorner"
+            tabNameCorner.Parent = row
+            entry.Name = "Line"
+            entry.Parent = row
+            entry.AnchorPoint = Vector2.new(0, 0.5)
+            entry.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+            entry.BackgroundTransparency = 1
+            entry.Position = UDim2.new(0, 0, 0.5, 0)
+            entry.Size = UDim2.new(0, 14, 1, 0)
+            pageInLine.Name = "PageInLine"
+            pageInLine.Parent = entry
+            pageInLine.AnchorPoint = Vector2.new(0.5, 0.5)
+            pageInLine.BorderSizePixel = 0
+            pageInLine.Position = UDim2.new(0.5, 0, 0.5, 0)
+            pageInLine.Size = UDim2.new(1, -10, 1, -10)
+            pageInLine.BackgroundColor3 = getgenv().UIColor["Page Selected Color"]
+            pageInLine.BackgroundTransparency = 1
+            lineCorner.Name = "LineCorner"
+            lineCorner.Parent = pageInLine
+            tabTitleContainer.Name = "TabTitleContainer"
+            tabTitleContainer.Parent = row
+            tabTitleContainer.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+            tabTitleContainer.BackgroundTransparency = 1
+            tabTitleContainer.Position = UDim2.new(0, 15, 0, 0)
+            tabTitleContainer.Size = UDim2.new(1, -15, 1, 0)
+            gUITextColor.Name = "GUITextColor"
+            gUITextColor.Parent = tabTitleContainer
+            gUITextColor.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+            gUITextColor.BackgroundTransparency = 1
+            gUITextColor.Size = UDim2.new(1, 0, 1, 0)
+            gUITextColor.Font = Enum.Font.GothamBold
+            gUITextColor.Text = text
+            gUITextColor.TextColor3 = Color3.fromRGB(230, 230, 230)
+            gUITextColor.TextSize = 14
+            gUITextColor.TextXAlignment = Enum.TextXAlignment.Left
+            gUITextColor.TextColor3 = getgenv().UIColor["GUI Text Color"]
+            pageButton.Name = "PageButton"
+            pageButton.Parent = frame
+            pageButton.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+            pageButton.BackgroundTransparency = 1
+            pageButton.Size = UDim2.new(1, 0, 1, 0)
+            pageButton.Font = Enum.Font.SourceSans
+            pageButton.Text = ""
+            pageButton.TextColor3 = Color3.fromRGB(0, 0, 0)
+            pageButton.TextSize = 14
+            local page = Instance.new("Frame")
+            local corner = Instance.new("UICorner")
+            local extra = Instance.new("TextLabel")
+            local pageList = Instance.new("ScrollingFrame")
+            local pagelistlayout = Instance.new("UIListLayout")
+            local data = count
+            count = count + 1
+            page.Name = "Page" .. data
+            page.Parent = panel
+            page.BackgroundColor3 = getgenv().UIColor["Background 1 Color"]
+            page.Position = UDim2.new(0, 190, 0, 30)
+            page.Size = UDim2.new(0, 435, 0, 325)
+            page.LayoutOrder = layoutOrder2
+            page.BackgroundTransparency = getgenv().UIColor["Background 1 Transparency"]
+            local stroke = Instance.new("UIStroke")
+            stroke.Parent = page
+            stroke.Thickness = 1
+            stroke.Transparency = 0.55
+            stroke.Color = getgenv().UIColor["Border Color"]
+            local gradient = Instance.new("UIGradient")
+            gradient.Parent = page
+            gradient.Rotation = 90
+            local colorSequence = ColorSequence.new
+            local store = {}
+            local payload = ColorSequenceKeypoint.new(0, getgenv().UIColor["Background 1 Color"])
+            local new2 = ColorSequenceKeypoint.new
+            local background2Color2 = getgenv().UIColor["Background 2 Color"]
+            local background1Color2 = background2Color2 or getgenv().UIColor["Background 1 Color"]
+            local items = table.pack(new2(1, background1Color2))
+            store[1] = payload
+            storeList(store, 2, table.unpack(items, 1, items.item))
+            gradient.Color = colorSequence(store)
+
+            gradient.Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 0.04),
+                NumberSequenceKeypoint.new(1, 0.08),
+            })
+
+            local padding = Instance.new("UIPadding")
+            padding.Parent = page
+            padding.PaddingLeft = UDim.new(0, 5)
+            padding.PaddingRight = UDim.new(0, 5)
+            padding.PaddingTop = UDim.new(0, 2)
+            padding.PaddingBottom = UDim.new(0, 5)
+            corner.CornerRadius = UDim.new(0, 4)
+            corner.Parent = page
+            extra.Name = "GUITextColor"
+            extra.Parent = page
+            extra.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+            extra.BackgroundTransparency = 1
+            extra.Position = UDim2.new(0, 5, 0, 0)
+            extra.Size = UDim2.new(1, 0, 0, 25)
+            extra.Font = Enum.Font.GothamBold
+            extra.Text = word
+            extra.TextSize = 16
+            extra.TextXAlignment = Enum.TextXAlignment.Left
+            extra.TextColor3 = getgenv().UIColor["GUI Text Color"]
+            pageList.Name = "PageList"
+            pageList.Parent = page
+            pageList.Active = true
+            pageList.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+            pageList.BackgroundTransparency = 1
+            pageList.BorderColor3 = Color3.fromRGB(27, 42, 53)
+            pageList.BorderSizePixel = 0
+            pageList.Position = UDim2.new(0, 5, 0, 25)
+            pageList.Size = UDim2.new(1, -10, 1, -25)
+            pageList.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
+            pageList.ScrollBarThickness = 5
+            pageList.TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
+            pageList.ScrollingEnabled = true
+            pageList.VerticalScrollBarInset = Enum.ScrollBarInset.Always
+            pagelistlayout.Name = "Pagelistlayout"
+            pagelistlayout.Parent = pageList
+            pagelistlayout.SortOrder = Enum.SortOrder.LayoutOrder
+            pagelistlayout.Padding = UDim.new(0, 5)
+
+            pagelistlayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+                pageList.CanvasSize = UDim2.new(0, 0, 0, pagelistlayout.AbsoluteContentSize.Y)
+            end)
+
+            local pageSearch = Instance.new("Frame")
+            local pageSearchCorner = Instance.new("UICorner")
+            local searchFrame = Instance.new("Frame")
+            local searchIcon = Instance.new("ImageLabel")
+            local searchButton = Instance.new("TextButton")
+            local searchBox = Instance.new("TextBox")
+            pageSearch.Name = "Page Search"
+            pageSearch.Parent = page
+            pageSearch.AnchorPoint = Vector2.new(1, 0)
+            pageSearch.BackgroundColor3 = getgenv().UIColor["Background 2 Color"]
+            pageSearch.Position = UDim2.new(1, -5, 0, 5)
+            pageSearch.Size = UDim2.new(0, 20, 0, 20)
+            pageSearch.ClipsDescendants = true
+            pageSearchCorner.CornerRadius = UDim.new(0, 2)
+            pageSearchCorner.Name = "PageSearchCorner"
+            pageSearchCorner.Parent = pageSearch
+            searchFrame.Name = "SearchFrame"
+            searchFrame.Parent = pageSearch
+            searchFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            searchFrame.BackgroundTransparency = 1
+            searchFrame.Size = UDim2.new(0, 20, 0, 20)
+            searchIcon.Name = "SearchIcon"
+            searchIcon.Parent = searchFrame
+            searchIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+            searchIcon.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            searchIcon.BackgroundTransparency = 1
+            searchIcon.Position = UDim2.new(0.5, 0, 0.5, 0)
+            searchIcon.Size = UDim2.new(0, 16, 0, 16)
+            searchIcon.Image = "rbxassetid://8154282545"
+            searchIcon.ImageColor3 = getgenv().UIColor["Search Icon Color"]
+            searchButton.Name = "Search Button"
+            searchButton.Parent = searchFrame
+            searchButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            searchButton.BackgroundTransparency = 1
+            searchButton.Size = UDim2.new(1, 0, 1, 0)
+            searchButton.Font = Enum.Font.SourceSans
+            searchButton.Text = ""
+            searchButton.TextColor3 = Color3.fromRGB(0, 0, 0)
+            searchButton.TextSize = 14
+            searchBox.Name = "Search Box"
+            searchBox.Parent = pageSearch
+            searchBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            searchBox.BackgroundTransparency = 1
+            searchBox.Position = UDim2.new(0, 30, 0, 0)
+            searchBox.Size = UDim2.new(1, -30, 1, 0)
+            searchBox.Font = Enum.Font.GothamBold
+            searchBox.Text = ""
+            searchBox.TextSize = 14
+            searchBox.TextXAlignment = Enum.TextXAlignment.Left
+            searchBox.PlaceholderText = "Search Section name"
+            searchBox.PlaceholderColor3 = getgenv().UIColor["Placeholder Text Color"]
+            searchBox.TextColor3 = getgenv().UIColor["Text Color"]
+            local isEnabled = false
+
+            searchButton.MouseEnter:Connect(function()
+                TweenService:Create(searchIcon, TweenInfo.new(getgenv().UIColor["Tween Animation 3 Speed"]), {
+                    ImageColor3 = getgenv().UIColor["Search Icon Highlight Color"],
+                }):Play()
+            end)
+
+            searchButton.MouseLeave:Connect(function()
+                TweenService:Create(
+                    searchIcon,
+                    TweenInfo.new(getgenv().UIColor["Tween Animation 3 Speed"]),
+                    { ImageColor3 = getgenv().UIColor["Search Icon Color"] }
+                ):Play()
+            end)
+
+            searchButton.MouseButton1Click:Connect(function()
+                local value
+
+                if isEnabled then
+                    value = false
+                else
+                    value = true
+                end
+
+                isEnabled = value
+                local entry = isEnabled
+                local item = entry and UDim2.new(0, 175, 0, 20) or UDim2.new(0, 20, 0, 20)
+                game.TweenService
+                    :Create(pageSearch, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), { Size = item })
+                    :Play()
+            end)
+
+            local function handler()
+                local value = next
+                local children, entry = pageList:GetChildren()
+
+                for index, item in value, children, entry do
+                    if not item:IsA("UIListLayout") then
+                        item.Visible = false
+                    end
+                end
+            end
+
+            local function run()
+                for index, child in pairs(pageList:GetChildren()) do
+                    if
+                        not child:IsA("UIListLayout")
+                        and string.find(string.lower(child.Name), string.lower(searchBox.Text))
+                    then
+                        child.Visible = true
+                    end
+                end
+            end
+
+            searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+                handler()
+                run()
+            end)
+
+            for index, child in pairs(scrollingFrame:GetChildren()) do
+                if not child:IsA("UIListLayout") and index == 2 then
+                    child.Frame.Line.PageInLine.BackgroundTransparency = 0
+                end
+            end
+
+            pageButton.MouseButton1Click:Connect(function()
+                if uiPageLayout.CurrentPage ~= page then
+                    uiPageLayout:JumpTo(page)
+                end
+
+                local value = next
+                local children, entry = scrollingFrame:GetChildren()
+
+                for index, item in value, children, entry do
+                    if
+                        item:FindFirstChild("Frame")
+                        and item.Frame:FindFirstChild("Line")
+                        and item.Frame.Line:FindFirstChild("PageInLine")
+                    then
+                        local value = item.Name == text .. "_Control" and 0 or 1
+                        TweenService:Create(
+                            item.Frame.Line.PageInLine,
+                            TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+                            { BackgroundTransparency = value }
+                        ):Play()
+                    end
+                end
+
+                result = page
+            end)
+
+            return {
+                CreateSection = function(sectionName, defaultOpen, second, third)
+                    local entry = defaultOpen or false
+                    local frame = Instance.new("Frame")
+                    local corner = Instance.new("UICorner")
+                    local topsec = Instance.new("Frame")
+                    local sectiontitle = Instance.new("TextLabel")
+                    local linesec = Instance.new("Frame")
+                    local gradient = Instance.new("UIGradient")
+                    local listLayout = Instance.new("UIListLayout")
+                    frame.Name = sectionName .. "_Dot"
+                    frame.Parent = pageList
+                    frame.Size = UDim2.new(1, -5, 0, 30)
+                    frame.BackgroundColor3 = getgenv().UIColor["Background 3 Color"]
+                    frame.BackgroundTransparency = getgenv().UIColor["Background 1 Transparency"]
+                    frame.ClipsDescendants = true
+                    corner.CornerRadius = UDim.new(0, 4)
+                    corner.Parent = frame
+                    topsec.Name = "Topsec"
+                    topsec.Parent = frame
+                    topsec.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                    topsec.BackgroundTransparency = 1
+                    topsec.Size = UDim2.new(0, 415, 0, 30)
+                    sectiontitle.Name = "Sectiontitle"
+                    sectiontitle.Parent = topsec
+                    sectiontitle.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                    sectiontitle.BackgroundTransparency = 1
+                    sectiontitle.Size = UDim2.new(1, 0, 1, 0)
+                    sectiontitle.Font = Enum.Font.GothamBold
+                    sectiontitle.Text = sectionName
+                    sectiontitle.TextSize = 14
+                    local sectionTextColor = third and third or getgenv().UIColor["Section Text Color"]
+                    sectiontitle.TextColor3 = sectionTextColor
+                    linesec.Name = "Linesec"
+                    linesec.Parent = topsec
+                    linesec.AnchorPoint = Vector2.new(0.5, 1)
+                    linesec.BorderSizePixel = 0
+                    linesec.Position = UDim2.new(0.5, 0, 1, -2)
+                    linesec.Size = UDim2.new(1, -10, 0, 2)
+                    local sectionUnderlineColor = third and third or getgenv().UIColor["Section Underline Color"]
+                    linesec.BackgroundColor3 = sectionUnderlineColor
+                    local stroke = Instance.new("UIStroke")
+                    stroke.Parent = frame
+                    stroke.Color = getgenv().UIColor["Border Color"]
+                    stroke.Thickness = 1
+                    stroke.Transparency = 0.6
+                    local shade = Instance.new("UIGradient")
+                    shade.Parent = frame
+                    shade.Rotation = 90
+
+                    shade.Color = ColorSequence.new({
+                        ColorSequenceKeypoint.new(0, getgenv().UIColor["Background 2 Color"]),
+                        ColorSequenceKeypoint.new(1, getgenv().UIColor["Background 3 Color"]),
+                    })
+
+                    shade.Transparency = NumberSequence.new({
+                        NumberSequenceKeypoint.new(0, 0.05),
+                        NumberSequenceKeypoint.new(1, 0.15),
+                    })
+
+                    gradient.Color = ColorSequence.new({
+                        ColorSequenceKeypoint.new(0, Color3.fromRGB(253, 224, 71)),
+                        ColorSequenceKeypoint.new(1, Color3.fromRGB(234, 179, 8)),
+                    })
+
+                    gradient.Transparency = NumberSequence.new({
+                        NumberSequenceKeypoint.new(0, 0.8),
+                        NumberSequenceKeypoint.new(0.5, 0),
+                        NumberSequenceKeypoint.new(1, 0.8),
+                    })
+
+                    local lineShadow = Instance.new("ImageLabel")
+                    lineShadow.Name = "LineShadow"
+                    lineShadow.Parent = linesec
+                    lineShadow.BackgroundTransparency = 1
+                    lineShadow.Image = "rbxassetid://5028857084"
+                    lineShadow.ImageTransparency = 0.6
+                    lineShadow.ScaleType = Enum.ScaleType.Slice
+                    lineShadow.SliceCenter = Rect.new(24, 24, 276, 276)
+                    lineShadow.Size = UDim2.new(1, 8, 1, 8)
+                    lineShadow.Position = UDim2.new(0.5, 0, 0.5, 0)
+                    lineShadow.AnchorPoint = Vector2.new(0.5, 0.5)
+                    lineShadow.ZIndex = linesec.ZIndex - 1
+                    local item = nil
+                    local isEnabled = false
+
+                    if entry then
+                        local visibilitySectionFrame = Instance.new("Frame")
+                        local visibilitySectionFrameCorner = Instance.new("UICorner")
+                        local imageButton = Instance.new("ImageButton")
+                        local visibilityOff = Instance.new("ImageButton")
+                        local visibilityButton = Instance.new("TextButton")
+                        visibilityButton.Name = "VisibilityButton"
+                        visibilityButton.Parent = topsec
+                        visibilityButton.AnchorPoint = Vector2.new(1, 0.5)
+                        visibilityButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+                        visibilityButton.BackgroundTransparency = 1
+                        visibilityButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+                        visibilityButton.BorderSizePixel = 0
+                        visibilityButton.Font = Enum.Font.SourceSans
+                        visibilityButton.Text = ""
+                        visibilityButton.TextColor3 = Color3.fromRGB(0, 0, 0)
+                        visibilityButton.TextSize = 14
+                        visibilityButton.ZIndex = 2
+                        visibilityButton.Position = UDim2.new(1, -5, 0.5, 0)
+                        visibilityButton.Size = UDim2.new(0, 20, 0, 20)
+                        visibilitySectionFrame.Name = "VisibilitySectionFrame"
+                        visibilitySectionFrame.Parent = topsec
+                        visibilitySectionFrame.AnchorPoint = Vector2.new(1, 0.5)
+                        visibilitySectionFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+                        visibilitySectionFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+                        visibilitySectionFrame.BorderSizePixel = 0
+                        visibilitySectionFrame.Position = UDim2.new(1, -12, 0.5, 0)
+                        visibilitySectionFrame.Size = UDim2.new(0, 20, 0, 20)
+                        visibilitySectionFrameCorner.CornerRadius = UDim.new(0, 4)
+                        visibilitySectionFrameCorner.Name = "VisibilitySectionFrameCorner"
+                        visibilitySectionFrameCorner.Parent = visibilitySectionFrame
+                        imageButton.Name = "visibility"
+                        imageButton.Parent = visibilitySectionFrame
+                        imageButton.AnchorPoint = Vector2.new(0.5, 0.5)
+                        imageButton.BackgroundTransparency = 1
+                        imageButton.LayoutOrder = 4
+                        imageButton.Position = UDim2.new(0.5, 0, 0.5, 0)
+                        imageButton.Size = UDim2.new(1, -4, 1, -4)
+                        imageButton.ZIndex = 2
+                        imageButton.Image = "rbxassetid://3926307971"
+                        imageButton.ImageRectOffset = Vector2.new(84, 44)
+                        imageButton.ImageRectSize = Vector2.new(36, 36)
+                        imageButton.ImageTransparency = 1
+                        visibilityOff.Name = "visibility_off"
+                        visibilityOff.Parent = visibilitySectionFrame
+                        visibilityOff.AnchorPoint = Vector2.new(0.5, 0.5)
+                        visibilityOff.BackgroundTransparency = 1
+                        visibilityOff.LayoutOrder = 4
+                        visibilityOff.Position = UDim2.new(0.5, 0, 0.5, 0)
+                        visibilityOff.Size = UDim2.new(1, -4, 1, -4)
+                        visibilityOff.ZIndex = 2
+                        visibilityOff.Image = "rbxassetid://3926307971"
+                        visibilityOff.ImageRectOffset = Vector2.new(564, 44)
+                        visibilityOff.ImageRectSize = Vector2.new(36, 36)
+                        visibilityOff.ImageTransparency = 0
+
+                        visibilityButton.MouseButton1Down:Connect(function()
+                            local value
+
+                            if isEnabled then
+                                value = false
+                            else
+                                value = true
+                            end
+
+                            isEnabled = value
+                            local create = TweenService.Create
+                            local tweenInfo = TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"] / 2)
+                            local data = {}
+                            local entry = isEnabled
+                            local imageTransparency = entry and 0 or 1
+                            data.ImageTransparency = imageTransparency
+                            create(TweenService, imageButton, tweenInfo, data):Play()
+                            wait(getgenv().UIColor["Tween Animation 1 Speed"] / 4)
+                            local result = TweenService.Create
+                            local animation = TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"] / 2)
+                            local store = {}
+                            local payload = isEnabled
+                            local imageTransparency2 = payload and 1 or 0
+                            store.ImageTransparency = imageTransparency2
+                            result(TweenService, visibilityOff, animation, store):Play()
+                            local record = TweenService.Create
+                            local extra = TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"])
+                            local collection = {}
+                            local udim = UDim2.new
+                            local temp = isEnabled
+                            local other = temp and item or 30
+                            collection.Size = udim(1, -5, 0, other)
+                            record(TweenService, frame, extra, collection):Play()
+                        end)
+                    end
+
+                    if second then
+                        local sectionGap = Instance.new("Frame")
+                        sectionGap.Name = "SectionGap"
+                        sectionGap.Parent = pageList
+                        sectionGap.Size = UDim2.new(1, -5, 0, 30)
+                        sectionGap.ClipsDescendants = true
+                        sectionGap.Transparency = 1
+                    end
+
+                    gradient.Transparency = NumberSequence.new({
+                        NumberSequenceKeypoint.new(0, 1),
+                        NumberSequenceKeypoint.new(0.5, 0),
+                        NumberSequenceKeypoint.new(0.51, 0.02),
+                        NumberSequenceKeypoint.new(1, 1),
+                    })
+
+                    gradient.Parent = linesec
+                    listLayout.Name = "SectionList"
+                    listLayout.Parent = frame
+                    listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+                    listLayout.Padding = UDim.new(0, 5)
+
+                    listLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+                        if not entry then
+                            frame.Size = UDim2.new(1, -5, 0, listLayout.AbsoluteContentSize.Y + 5)
+                        end
+
+                        item = listLayout.AbsoluteContentSize.Y + 5
+
+                        if isEnabled then
+                            TweenService:Create(
+                                frame,
+                                TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+                                { Size = UDim2.new(1, -5, 0, item) }
+                            ):Play()
+                        end
+                    end)
+
+                    return {
+                        CreateToggle = function(option, onChange)
+                            local word = tostring(option.Title)
+                            local value = option.Desc
+                            local default = option.Default
+
+                            if default == nil then
+                                default = false
+                            end
+
+                            local listener = onChange or function() end
+                            local toggleFrame = Instance.new("Frame")
+                            local togFrame1 = Instance.new("Frame")
+                            local checkbox = Instance.new("Frame")
+                            local checkbox2 = Instance.new("Frame")
+                            local check = Instance.new("Frame")
+                            local toggleDesc = Instance.new("TextLabel")
+                            local textColor = Instance.new("TextLabel")
+                            local background1 = Instance.new("Frame")
+                            local toggleCorner = Instance.new("UICorner")
+                            local toggleButton = Instance.new("TextButton")
+                            local toggleList = Instance.new("UIListLayout")
+                            toggleFrame.Name = "ToggleFrame"
+                            toggleFrame.Parent = frame
+                            toggleFrame.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            toggleFrame.BackgroundTransparency = 1
+                            toggleFrame.Position = UDim2.new(0, 0, 0.300000012, 0)
+                            toggleFrame.Size = UDim2.new(1, 0, 0, 0)
+                            toggleFrame.AutomaticSize = Enum.AutomaticSize.Y
+                            togFrame1.Name = "TogFrame1"
+                            togFrame1.Parent = toggleFrame
+                            togFrame1.AnchorPoint = Vector2.new(0.5, 0.5)
+                            togFrame1.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            togFrame1.BackgroundTransparency = 1
+                            togFrame1.Position = UDim2.new(0.5, 0, 0.5, 0)
+                            togFrame1.Size = UDim2.new(1, -10, 0, 0)
+                            togFrame1.AutomaticSize = Enum.AutomaticSize.Y
+                            checkbox.Name = "checkbox"
+                            checkbox.Parent = togFrame1
+                            checkbox.AnchorPoint = Vector2.new(1, 0.5)
+                            checkbox.BackgroundColor3 = getgenv().UIColor["Toggle Border Color"]
+                            checkbox.Position = UDim2.new(1, -5, 0.5, 3)
+                            checkbox.Size = UDim2.new(0, 22.5, 0, 22.5)
+                            checkbox.BorderSizePixel = 0
+                            checkbox2.Name = "checkbox2"
+                            checkbox2.Parent = checkbox
+                            checkbox2.AnchorPoint = Vector2.new(0.5, 0.5)
+                            checkbox2.BackgroundColor3 = getgenv().UIColor["Background 1 Color"]
+                            checkbox2.Position = UDim2.new(0.5, 0, 0.5, 0)
+                            checkbox2.Size = UDim2.new(0, 18, 0, 18)
+                            checkbox2.BorderSizePixel = 0
+                            local checkboxCorner = Instance.new("UICorner")
+                            checkboxCorner.CornerRadius = UDim.new(0, 4)
+                            checkboxCorner.Name = "checkboxCorner"
+                            checkboxCorner.Parent = checkbox
+                            check.Name = "check"
+                            check.Parent = checkbox2
+                            check.AnchorPoint = Vector2.new(0, 1)
+                            check.BackgroundColor3 = getgenv().UIColor["Toggle Checked Color"]
+                            check.Position = UDim2.new(0, 0, 1, 0)
+                            local amount = 5
+
+                            if value then
+                                amount = 0
+                                toggleDesc.Name = "ToggleDesc"
+                                toggleDesc.Parent = togFrame1
+                                toggleDesc.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                                toggleDesc.BackgroundTransparency = 1
+                                toggleDesc.Position = UDim2.new(0, 15, 0, 20)
+                                toggleDesc.Size = UDim2.new(1, -50, 0, 0)
+                                toggleDesc.Font = Enum.Font.GothamBlack
+                                toggleDesc.Text = value
+                                toggleDesc.TextSize = 13
+                                toggleDesc.TextWrapped = true
+                                toggleDesc.TextXAlignment = Enum.TextXAlignment.Left
+                                toggleDesc.RichText = true
+                                toggleDesc.AutomaticSize = Enum.AutomaticSize.Y
+                                toggleDesc.TextColor3 = getgenv().UIColor["Toggle Desc Color"]
+                            else
+                                toggleDesc.Text = ""
+                            end
+
+                            textColor.Name = "TextColor"
+                            textColor.Parent = togFrame1
+                            textColor.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            textColor.BackgroundTransparency = 1
+                            textColor.Position = UDim2.new(0, 10, 0, amount)
+                            textColor.Size = UDim2.new(1, -10, 0, 20)
+                            textColor.Font = Enum.Font.GothamBlack
+                            textColor.Text = word
+                            textColor.TextSize = 14
+                            textColor.TextXAlignment = Enum.TextXAlignment.Left
+                            textColor.TextYAlignment = Enum.TextYAlignment.Center
+                            textColor.RichText = true
+                            textColor.AutomaticSize = Enum.AutomaticSize.Y
+                            textColor.TextColor3 = getgenv().UIColor["Text Color"]
+                            background1.Name = "Background1"
+                            background1.Parent = togFrame1
+                            background1.Size = UDim2.new(1, 0, 1, 6)
+                            background1.ZIndex = 0
+                            background1.BackgroundColor3 = getgenv().UIColor["Background 1 Color"]
+                            background1.BackgroundTransparency = getgenv().UIColor["Background 1 Transparency"]
+                            toggleCorner.CornerRadius = UDim.new(0, 4)
+                            toggleCorner.Name = "ToggleCorner"
+                            toggleCorner.Parent = background1
+                            toggleButton.Name = "ToggleButton"
+                            toggleButton.Parent = togFrame1
+                            toggleButton.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            toggleButton.BackgroundTransparency = 1
+                            toggleButton.AnchorPoint = Vector2.new(1, 0.5)
+                            toggleButton.Size = UDim2.new(0, 25, 0, 25)
+                            toggleButton.Position = UDim2.new(1, -5, 0.5, 3)
+                            toggleButton.Font = Enum.Font.SourceSans
+                            toggleButton.Text = ""
+                            toggleButton.TextColor3 = Color3.fromRGB(0, 0, 0)
+                            toggleButton.TextSize = 14
+                            toggleList.Name = "ToggleList"
+                            toggleList.Parent = toggleFrame
+                            toggleList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+                            toggleList.SortOrder = Enum.SortOrder.LayoutOrder
+                            toggleList.VerticalAlignment = Enum.VerticalAlignment.Center
+                            toggleList.Padding = UDim.new(0, 5)
+
+                            local function handler(value)
+                                local entry = value and UDim2.new(0.8, 0, 0.8, 0) or UDim2.new(0, 0, 0, 0)
+                                local udim = UDim2.new(0.5, 0, 0.5, 0)
+                                local vector = Vector2.new(0.5, 0.5)
+                                game.TweenService
+                                    :Create(
+                                        check,
+                                        TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+                                        { Size = entry, Position = udim, AnchorPoint = vector }
+                                    )
+                                    :Play()
+                                listener(value)
+                            end
+
+                            if listener then
+                                handler(default)
+                            end
+
+                            local function run()
+                                local value
+
+                                if default then
+                                    value = false
+                                else
+                                    value = true
+                                end
+
+                                default = value
+                                handler(default)
+                            end
+
+                            toggleButton.MouseButton1Down:Connect(function()
+                                run()
+                            end)
+
+                            local functionCreate = {
+                                SetStage = function(value)
+                                    if value ~= default then
+                                        run()
+                                    end
+                                end,
+                                GetText = function()
+                                    return textColor
+                                end,
+                            }
+
+                            option.FunctionCreate = functionCreate
+                            option.Page_Name = text
+                            option.Section_Name = sectionName
+                            Library:RegisterOption(option, callback)
+                            return functionCreate
+                        end,
+                        CreateButton = function(option, callback)
+                            local title = option.Title
+                            local icon = option.Icon
+                            local onChange = callback or function() end
+                            local value = onChange
+                            option.Page_Name = text
+                            option.Section_Name = sectionName
+                            option.Button = true
+                            local TweenService2 = game:GetService("TweenService")
+                            local panel = Instance.new("Frame")
+                            local rowBG = Instance.new("Frame")
+                            local corner = Instance.new("UICorner")
+                            local rowHover = Instance.new("Frame")
+                            local rounding = Instance.new("UICorner")
+                            local textColor = Instance.new("TextLabel")
+                            local clickArea = Instance.new("Frame")
+                            local radius = Instance.new("UICorner")
+                            local uiScale = Instance.new("UIScale")
+                            local gradient = Instance.new("UIGradient")
+                            local row = Instance.new("Frame")
+                            local extra = Instance.new("UICorner")
+                            local image = Instance.new("ImageLabel")
+                            local button = Instance.new("TextButton")
+                            local entry = title or "Button"
+                            panel.Name = entry .. "_Row"
+                            panel.Parent = frame
+                            panel.BackgroundTransparency = 1
+                            panel.Size = UDim2.new(1, 0, 0, 40)
+                            rowBG.Name = "RowBG"
+                            rowBG.Parent = panel
+                            rowBG.AnchorPoint = Vector2.new(0.5, 0.5)
+                            rowBG.Position = UDim2.new(0.5, 0, 0.5, 0)
+                            rowBG.Size = UDim2.new(1, -10, 1, 0)
+                            local uiColor = getgenv().UIColor
+                            local background2Color3 = uiColor and getgenv().UIColor["Background 2 Color"]
+                                or Color3.fromRGB(36, 36, 48)
+                            rowBG.BackgroundColor3 = background2Color3
+                            local uiColor2 = getgenv().UIColor
+                            local background1Transparency = uiColor2 and getgenv().UIColor["Background 1 Transparency"]
+                                or 0.2
+                            rowBG.BackgroundTransparency = background1Transparency
+                            corner.CornerRadius = UDim.new(0, 10)
+                            corner.Parent = rowBG
+                            rowHover.Name = "RowHover"
+                            rowHover.Parent = rowBG
+                            local uiColor3 = getgenv().UIColor
+                            local background3Color = uiColor3 and getgenv().UIColor["Background 3 Color"]
+                                or Color3.fromRGB(255, 255, 255)
+                            rowHover.BackgroundColor3 = background3Color
+                            rowHover.BackgroundTransparency = 1
+                            rowHover.Size = UDim2.new(1, 0, 1, 0)
+                            rowHover.ZIndex = rowBG.ZIndex + 1
+                            rounding.CornerRadius = UDim.new(0, 10)
+                            rounding.Parent = rowHover
+                            textColor.Name = "TextColor"
+                            textColor.Parent = rowBG
+                            textColor.BackgroundTransparency = 1
+                            textColor.Position = UDim2.new(0, 12, 0, 0)
+                            textColor.Size = UDim2.new(1, -110, 1, 0)
+                            textColor.Font = Enum.Font.GothamBold
+                            local item = title or "Button"
+                            textColor.Text = item
+                            textColor.TextSize = 14
+                            textColor.TextXAlignment = Enum.TextXAlignment.Left
+                            local uiColor4 = getgenv().UIColor
+                            local guiTextColor = uiColor4 and getgenv().UIColor["GUI Text Color"]
+                                or Color3.fromRGB(225, 228, 233)
+                            textColor.TextColor3 = guiTextColor
+
+                            if getgenv().UIColor and getgenv().UIColor["Text Stroke Transparency"] then
+                                textColor.TextStrokeTransparency = getgenv().UIColor["Text Stroke Transparency"]
+                            end
+
+                            clickArea.Name = "ClickArea"
+                            clickArea.Parent = rowBG
+                            clickArea.AnchorPoint = Vector2.new(1, 0.5)
+                            clickArea.Position = UDim2.new(1, -8, 0.5, 0)
+                            clickArea.Size = UDim2.new(0, 94, 0, 30)
+                            clickArea.BackgroundTransparency = 0
+                            radius.CornerRadius = UDim.new(0, 12)
+                            radius.Parent = clickArea
+                            gradient.Parent = clickArea
+                            gradient.Rotation = 90
+
+                            gradient.Color = ColorSequence.new({
+                                ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 241, 196)),
+                                ColorSequenceKeypoint.new(0.65, Color3.fromRGB(255, 219, 120)),
+                                ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 198, 92)),
+                            })
+
+                            image.Parent = clickArea
+                            image.BackgroundTransparency = 1
+                            image.Image = "rbxassetid://5028857084"
+                            image.ImageTransparency = 0.55
+                            image.ScaleType = Enum.ScaleType.Slice
+                            image.SliceCenter = Rect.new(24, 24, 276, 276)
+                            image.Size = UDim2.new(1, 14, 1, 14)
+                            image.Position = UDim2.new(0.5, 0, 0.5, 0)
+                            image.AnchorPoint = Vector2.new(0.5, 0.5)
+                            image.ZIndex = clickArea.ZIndex - 1
+                            row.Parent = clickArea
+                            row.BackgroundTransparency = 0.85
+                            row.Size = UDim2.new(1, -6, 0, 10)
+                            row.Position = UDim2.new(0.5, 0, 0, 2)
+                            row.AnchorPoint = Vector2.new(0.5, 0)
+                            row.ZIndex = clickArea.ZIndex + 1
+                            row.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+                            extra.CornerRadius = UDim.new(0, 10)
+                            extra.Parent = row
+                            uiScale.Parent = clickArea
+                            uiScale.Scale = 1
+                            button.Name = "Button"
+                            button.Parent = clickArea
+                            button.BackgroundTransparency = 1
+                            button.Size = UDim2.new(1, 0, 1, 0)
+                            button.AutoButtonColor = false
+                            button.Font = Enum.Font.GothamBold
+                            local result = icon
+                                    and (typeof(icon) == "string" and string.find(icon, "rbxassetid://") == 1)
+                                    and ""
+                                or "Click"
+                            button.Text = result
+                            button.TextSize = 13
+                            button.TextColor3 = Color3.fromRGB(25, 28, 36)
+                            button.TextXAlignment = Enum.TextXAlignment.Center
+
+                            if icon then
+                                if typeof(icon) == "string" and string.find(icon, "rbxassetid://") == 1 then
+                                    local image = Instance.new("ImageLabel")
+                                    image.Parent = clickArea
+                                    image.BackgroundTransparency = 1
+                                    image.Size = UDim2.new(0, 18, 0, 18)
+                                    image.Position = UDim2.new(0, 10, 0.5, -9)
+                                    image.Image = icon
+                                    image.ImageTransparency = 0
+                                    image.ScaleType = Enum.ScaleType.Fit
+                                    button.Text = "Click"
+                                    button.TextXAlignment = Enum.TextXAlignment.Left
+                                    button.Position = UDim2.new(0, 34, 0, 0)
+                                    button.Size = UDim2.new(1, -36, 1, 0)
+                                else
+                                    local label = Instance.new("TextLabel")
+                                    label.Parent = clickArea
+                                    label.BackgroundTransparency = 1
+                                    label.Size = UDim2.new(0, 18, 1, 0)
+                                    label.Position = UDim2.new(0, 10, 0, 0)
+                                    label.Font = Enum.Font.GothamBold
+                                    label.Text = tostring(icon)
+                                    label.TextSize = 14
+                                    label.TextColor3 = Color3.fromRGB(25, 28, 36)
+                                    button.Text = "Click"
+                                    button.TextXAlignment = Enum.TextXAlignment.Left
+                                    button.Position = UDim2.new(0, 34, 0, 0)
+                                    button.Size = UDim2.new(1, -36, 1, 0)
+                                end
+                            end
+
+                            local tween = TweenService2:Create(uiScale, TweenInfo.new(0.12), { Scale = 1.05 })
+                            local tween2 = TweenService2:Create(uiScale, TweenInfo.new(0.12), { Scale = 1 })
+                            local tween3 =
+                                TweenService2:Create(rowHover, TweenInfo.new(0.12), { BackgroundTransparency = 0.94 })
+                            local tween4 =
+                                TweenService2:Create(rowHover, TweenInfo.new(0.12), { BackgroundTransparency = 1 })
+                            local tween5 = TweenService2:Create(gradient, TweenInfo.new(0.15), { Rotation = 75 })
+                            local tween6 = TweenService2:Create(gradient, TweenInfo.new(0.15), { Rotation = 90 })
+
+                            button.MouseEnter:Connect(function()
+                                tween:Play()
+                                tween3:Play()
+                                tween5:Play()
+                            end)
+
+                            button.MouseLeave:Connect(function()
+                                tween2:Play()
+                                tween4:Play()
+                                tween6:Play()
+                            end)
+
+                            button.MouseButton1Down:Connect(function()
+                                TweenService2:Create(uiScale, TweenInfo.new(0.08), { Scale = 0.96 }):Play()
+                                local ripple = Instance.new("Frame")
+                                ripple.Name = "Ripple"
+                                ripple.Parent = clickArea
+                                ripple.AnchorPoint = Vector2.new(0.5, 0.5)
+                                ripple.Position = UDim2.new(0.5, 0, 0.5, 0)
+                                ripple.Size = UDim2.new(0, 0, 0, 0)
+                                ripple.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+                                ripple.BackgroundTransparency = 0.6
+                                ripple.ZIndex = clickArea.ZIndex + 2
+                                Instance.new("UICorner", ripple).CornerRadius = UDim.new(1, 0)
+                                TweenService2
+                                    :Create(
+                                        ripple,
+                                        TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                                        { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1 }
+                                    )
+                                    :Play()
+
+                                task.delay(0.36, function()
+                                    ripple:Destroy()
+                                end)
+
+                                task.defer(value)
+                                task.wait(0.08)
+                                tween:Play()
+                            end)
+
+                            option.FunctionCreate = {
+                                GetText = function()
+                                    return textColor
+                                end,
+                            }
+
+                            Library:RegisterOption(option, value)
+                        end,
+                        CreateLabel = function(option)
+                            local word = tostring
+                            local title = option.Title
+                            local value = title or "Label"
+                            local entry = word(value)
+                            local labelFrame = Instance.new("Frame")
+                            local labelBG = Instance.new("Frame")
+                            local corner = Instance.new("UICorner")
+                            local stroke = Instance.new("UIStroke")
+                            local extra = Instance.new("TextLabel")
+                            labelFrame.Name = "LabelFrame"
+                            labelFrame.Parent = frame
+                            labelFrame.BackgroundTransparency = 1
+                            labelFrame.Size = UDim2.new(1, 0, 0, 0)
+                            labelFrame.AutomaticSize = Enum.AutomaticSize.Y
+                            labelBG.Name = "LabelBG"
+                            labelBG.Parent = labelFrame
+                            labelBG.AnchorPoint = Vector2.new(0.5, 0)
+                            labelBG.Position = UDim2.new(0.5, 0, 0, 0)
+                            labelBG.Size = UDim2.new(1, -10, 0, -10)
+                            local color = option.Color
+                            local background2Color3 = color or getgenv().UIColor["Background 2 Color"]
+                            labelBG.BackgroundColor3 = background2Color3
+                            labelBG.AutomaticSize = Enum.AutomaticSize.Y
+                            labelBG.BackgroundTransparency = getgenv().UIColor["Background 1 Transparency"]
+
+                            if option.Invisible then
+                                labelBG.BackgroundTransparency = 1
+                            end
+
+                            corner.CornerRadius = UDim.new(0, 6)
+                            corner.Parent = labelBG
+                            stroke.Parent = labelBG
+                            stroke.Thickness = 1
+                            stroke.Transparency = 0.7
+                            stroke.Color = getgenv().UIColor["Border Color"]
+                            extra.Name = "TextColor"
+                            extra.Parent = labelBG
+                            extra.BackgroundTransparency = 1
+                            extra.Position = UDim2.new(0, 12, 0, 6)
+                            extra.Size = UDim2.new(1, -24, 1, -12)
+                            extra.Font = Enum.Font.GothamSemibold
+                            extra.Text = entry
+                            extra.TextSize = 14
+                            extra.TextXAlignment = Enum.TextXAlignment.Left
+                            extra.AutomaticSize = Enum.AutomaticSize.Y
+                            extra.TextWrapped = true
+                            local textColor = option.TextColor
+                            local labelColor = textColor or getgenv().UIColor["Label Color"]
+                            extra.TextColor3 = labelColor
+                            extra.TextStrokeTransparency = getgenv().UIColor["Text Stroke Transparency"]
+
+                            if option.Invisible then
+                                extra.TextTransparency = 1
+                            end
+
+                            local functionCreate = {
+                                SetText = function(value)
+                                    extra.Text = value
+                                end,
+                                GetText = function()
+                                    return extra.Text
+                                end,
+                                SetColor = function(textColor3)
+                                    extra.TextColor3 = textColor3
+                                end,
+                                Highlight = function(value)
+                                    local create = TweenService.Create
+                                    local tweenInfo = TweenInfo.new(0.25)
+                                    local data = { Transparency = 0.2 }
+                                    local pageSelectedColor = value or getgenv().UIColor["Page Selected Color"]
+                                    data.Color = pageSelectedColor
+                                    create(TweenService, stroke, tweenInfo, data):Play()
+                                    TweenService:Create(labelBG, TweenInfo.new(0.25), { BackgroundTransparency = 0.15 })
+                                        :Play()
+                                end,
+                            }
+
+                            option.Page_Name = text
+                            option.Section_Name = sectionName
+                            option.TextLabel = true
+                            option.FunctionCreate = functionCreate
+                            Library:RegisterOption(option, Callback)
+                            return functionCreate
+                        end,
+                        CreateDropdown = function(option, onChange)
+                            local word = tostring(option.Title)
+                            local list = option.List
+                            local search = option.Search
+                            local extra = search or false
+                            local selected = option.Selected
+                            local other = selected or false
+                            local slider = option.Slider
+                            local alt = slider or false
+                            local sliderRelease = option.SliderRelease
+                            local secondary = sliderRelease or false
+                            local default = option.Default
+                            local priority = option.Priority
+                            local detail = priority or false
+                            local listener = onChange or function() end
+                            local indexTable = option.IndexTable
+                            local sortPairs = option.SortPairs or pairs
+                            local panel = Instance.new("Frame")
+                            local background1 = Instance.new("Frame")
+                            local dropdowncorner = Instance.new("UICorner")
+                            local background2 = Instance.new("Frame")
+                            local corner = Instance.new("UICorner")
+                            local image = Instance.new("ImageLabel")
+                            local button = Instance.new("TextButton")
+                            local row = Instance.new("Frame")
+                            local scroll = Instance.new("ScrollingFrame")
+                            local card = Instance.new("Frame")
+                            local listLayout = Instance.new("UIListLayout")
+                            local data = {}
+                            local store = {}
+
+                            if alt and type(default) == "table" then
+                                for index, value in sortPairs(default) do
+                                    data[index] = value
+                                end
+                            end
+
+                            local textColorPlaceholder
+
+                            if extra then
+                                textColorPlaceholder = Instance.new("TextBox")
+                            else
+                                textColorPlaceholder = Instance.new("TextLabel")
+                            end
+
+                            panel.Name = word .. "DropdownFrame"
+                            panel.Parent = frame
+                            panel.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            panel.BackgroundTransparency = 1
+                            panel.Position = UDim2.new(0, 0, 0.473684222, 0)
+                            panel.Size = UDim2.new(1, 0, 0, 25)
+                            background1.Name = "Background1"
+                            background1.Parent = panel
+                            background1.AnchorPoint = Vector2.new(0.5, 0.5)
+                            background1.Position = UDim2.new(0.5, 0, 0.5, 0)
+                            background1.Size = UDim2.new(1, -10, 1, 0)
+                            background1.ClipsDescendants = true
+                            background1.BackgroundColor3 = getgenv().UIColor["Background 1 Color"]
+                            background1.BackgroundTransparency = getgenv().UIColor["Background 1 Transparency"]
+                            dropdowncorner.CornerRadius = UDim.new(0, 4)
+                            dropdowncorner.Name = "Dropdowncorner"
+                            dropdowncorner.Parent = background1
+                            background2.Name = "Background2"
+                            background2.Parent = background1
+                            background2.Size = UDim2.new(1, 0, 0, 25)
+                            background2.BackgroundColor3 = getgenv().UIColor["Background 2 Color"]
+                            background2.BackgroundTransparency = getgenv().UIColor["Background 1 Transparency"]
+                            corner.CornerRadius = UDim.new(0, 4)
+                            corner.Parent = background2
+                            textColorPlaceholder.Name = "TextColorPlaceholder"
+                            textColorPlaceholder.Parent = background2
+                            textColorPlaceholder.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            textColorPlaceholder.BackgroundTransparency = 1
+                            textColorPlaceholder.Position = UDim2.new(0, 10, 0, 0)
+                            local udim = UDim2.new(1, -40, 1, 0)
+                            textColorPlaceholder.Size = udim
+                            textColorPlaceholder.Font = Enum.Font.GothamBlack
+                            textColorPlaceholder.Text = ""
+                            textColorPlaceholder.TextSize = 14
+                            textColorPlaceholder.TextXAlignment = Enum.TextXAlignment.Left
+                            textColorPlaceholder.ClipsDescendants = true
+                            local stringValue = Instance.new("StringValue", textColorPlaceholder)
+                            stringValue.Value = ""
+                            local entry = nil
+
+                            if detail then
+                                entry = {}
+
+                                if typeof(default) == "table" then
+                                    for index, value in ipairs(default) do
+                                        table.insert(entry, value)
+                                    end
+                                end
+                            end
+
+                            if default and table.find(list, default) then
+                                stringValue.Value = default
+                            end
+
+                            if other then
+                                if extra then
+                                    textColorPlaceholder.PlaceholderColor3 = getgenv().UIColor["Placeholder Text Color"]
+                                    local caption = tostring
+                                    local preset = default or ""
+                                    textColorPlaceholder.PlaceholderText = word .. ": " .. caption(preset)
+                                else
+                                    local caption = tostring
+                                    local preset = default or ""
+                                    textColorPlaceholder.Text = word .. ": " .. caption(preset)
+                                end
+                            elseif extra then
+                                textColorPlaceholder.PlaceholderColor3 = getgenv().UIColor["Placeholder Text Color"]
+                                local text = tostring
+                                local fallback = default or ""
+                                textColorPlaceholder.PlaceholderText = word .. ": " .. text(fallback)
+                            else
+                                local text = tostring
+                                local fallback = default or ""
+                                textColorPlaceholder.Text = word .. ": " .. text(fallback)
+                            end
+
+                            textColorPlaceholder.TextColor3 = getgenv().UIColor["Text Color"]
+                            image.Name = "ImgDrop"
+                            image.Parent = background2
+                            image.AnchorPoint = Vector2.new(1, 0.5)
+                            image.BackgroundTransparency = 1
+                            image.BorderColor3 = Color3.fromRGB(27, 42, 53)
+                            image.Position = UDim2.new(1, -6, 0.5, 0)
+                            image.Size = UDim2.new(0, 15, 0, 15)
+                            image.Image = "rbxassetid://6954383209"
+                            image.ImageColor3 = getgenv().UIColor["Dropdown Icon Color"]
+                            button.Name = "DropdownButton"
+                            button.Parent = background2
+                            button.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            button.BackgroundTransparency = 1
+                            local item = extra and UDim2.new(0, 30, 0, 30) or UDim2.new(1, 0, 1, 0)
+                            button.Size = item
+                            local result = extra and UDim2.new(1, -35, 0, 0) or UDim2.new(0, 0, 0, 0)
+                            button.Position = result
+                            button.Font = Enum.Font.GothamBold
+                            button.Text = ""
+                            button.TextColor3 = Color3.fromRGB(230, 230, 230)
+                            button.TextSize = 14
+                            row.Name = "Dropdownlisttt"
+                            row.Parent = background1
+                            row.BackgroundTransparency = 1
+                            row.BorderSizePixel = 0
+                            row.Position = UDim2.new(0, 0, 0, 25)
+                            row.Size = UDim2.new(1, 0, 0, 25)
+                            row.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            scroll.Name = "DropdownScroll"
+                            scroll.Parent = row
+                            scroll.Active = true
+                            scroll.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            scroll.BackgroundTransparency = 1
+                            scroll.BorderSizePixel = 0
+                            scroll.Size = UDim2.new(1, 0, 1, 0)
+                            scroll.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
+                            scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+                            scroll.ScrollBarThickness = 5
+                            scroll.TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
+                            scroll.ScrollingEnabled = true
+                            scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always
+                            card.Name = "ScrollContainer"
+                            card.Parent = scroll
+                            card.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            card.BackgroundTransparency = 1
+                            card.Position = UDim2.new(0, 5, 0, 5)
+                            card.Size = UDim2.new(1, -15, 1, -5)
+                            listLayout.Name = "ScrollContainerList"
+                            listLayout.Parent = card
+                            listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+                            listLayout.Padding = UDim.new(0, 5)
+
+                            listLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+                                scroll.CanvasSize = UDim2.new(0, 0, 0, 10 + listLayout.AbsoluteContentSize.Y + 5)
+                            end)
+
+                            local isEnabled = false
+                            local collection = {}
+                            local records = {}
+
+                            local function handler()
+                                for index in sortPairs(collection) do
+                                    collection[index] = nil
+                                end
+
+                                for index, child in sortPairs(card:GetChildren()) do
+                                    if
+                                        not child:IsA("UIListLayout")
+                                        and not child:IsA("UIPadding")
+                                        and not child:IsA("UIGridLayout")
+                                    then
+                                        child.Visible = false
+                                    end
+                                end
+
+                                local text = string.lower(textColorPlaceholder.Text)
+                                textColorPlaceholder.Text = text
+                            end
+
+                            local function run()
+                                for index, entry in sortPairs(records) do
+                                    if string.find(entry, textColorPlaceholder.Text) then
+                                        table.insert(collection, entry)
+                                    end
+                                end
+
+                                local value, entry, item = sortPairs(card:GetChildren())
+                                local result = item
+                                local data = value
+                                local payload = entry
+
+                                while true do
+                                    local value, entry = data(payload, result)
+                                    if value == nil then
+                                        break
+                                    end
+
+                                    for index, value in sortPairs(collection) do
+                                        if value == entry.Name then
+                                            entry.Visible = true
+                                        end
+                                    end
+
+                                    result = value
+                                end
+                            end
+
+                            local function apply()
+                                local value = next
+                                local children, entry = card:GetChildren()
+
+                                for index, item in value, children, entry do
+                                    if item:IsA("Frame") then
+                                        item:Destroy()
+                                    end
+                                end
+                            end
+
+                            local payload = list
+                            local record
+
+                            record = function(value)
+                                local item = value or sortPairs
+                                sortPairs = item
+                                apply()
+                                records = {}
+
+                                for index, value in sortPairs(payload) do
+                                    if other then
+                                        table.insert(records, string.lower(index))
+                                    elseif alt then
+                                        table.insert(records, string.lower(value.Title))
+                                    else
+                                        table.insert(records, string.lower(value))
+                                    end
+                                end
+
+                                if other then
+                                    for index, value in sortPairs(payload) do
+                                        local entry = value
+                                        local frame = Instance.new("Frame")
+                                        local sampleItemCorner = Instance.new("UICorner")
+                                        local sampleItemBG = Instance.new("Frame")
+                                        local sampleItemBGCorner = Instance.new("UICorner")
+                                        local sampleItemTitle = Instance.new("TextLabel")
+                                        local imageButton = Instance.new("ImageButton")
+                                        local sampleItemButton = Instance.new("TextButton")
+                                        frame.Name = string.lower(index)
+                                        frame.Parent = card
+                                        frame.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+                                        frame.BackgroundTransparency = 1
+                                        frame.BorderColor3 = Color3.fromRGB(27, 42, 53)
+                                        frame.LayoutOrder = 1
+                                        frame.Position = UDim2.new(0, 0, 0.208333328, 0)
+                                        frame.Size = UDim2.new(1, 0, 0, 25)
+                                        sampleItemCorner.CornerRadius = UDim.new(0, 4)
+                                        sampleItemCorner.Name = "SampleItemCorner"
+                                        sampleItemCorner.Parent = frame
+                                        sampleItemBG.Name = "SampleItemBG"
+                                        sampleItemBG.Parent = frame
+                                        sampleItemBG.AnchorPoint = Vector2.new(0.5, 0.5)
+                                        local dropdownSelectedCheckColor = entry
+                                                and getgenv().UIColor["Dropdown Selected Check Color"]
+                                            or Color3.fromRGB(255, 255, 255)
+                                        sampleItemBG.BackgroundColor3 = dropdownSelectedCheckColor
+                                        local backgroundTransparency2 = entry and 0.5 or 1
+                                        sampleItemBG.BackgroundTransparency = backgroundTransparency2
+                                        sampleItemBG.BorderColor3 = Color3.fromRGB(27, 42, 53)
+                                        sampleItemBG.Position = UDim2.new(0.5, 0, 0.5, 0)
+                                        sampleItemBG.Size = UDim2.new(1, 0, 1, 0)
+                                        sampleItemBGCorner.CornerRadius = UDim.new(0, 4)
+                                        sampleItemBGCorner.Name = "SampleItemBGCorner"
+                                        sampleItemBGCorner.Parent = sampleItemBG
+                                        sampleItemTitle.Name = "SampleItemTitle"
+                                        sampleItemTitle.Parent = sampleItemBG
+                                        sampleItemTitle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+                                        sampleItemTitle.BackgroundTransparency = 1
+                                        sampleItemTitle.BorderColor3 = Color3.fromRGB(27, 42, 53)
+                                        sampleItemTitle.Position = UDim2.new(0, 10, 0, 0)
+                                        sampleItemTitle.Size = UDim2.new(1, -40, 0, 25)
+                                        sampleItemTitle.Font = Enum.Font.GothamBlack
+                                        sampleItemTitle.Text = index
+                                        sampleItemTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+                                        sampleItemTitle.TextSize = 14
+                                        sampleItemTitle.TextStrokeTransparency = 0.5
+                                        sampleItemTitle.TextXAlignment = Enum.TextXAlignment.Left
+                                        imageButton.Name = "SampleItemCheck"
+                                        imageButton.Parent = sampleItemBG
+                                        imageButton.AnchorPoint = Vector2.new(1, 0.5)
+                                        imageButton.BackgroundTransparency = 1
+                                        imageButton.Position = UDim2.new(1, 0, 0.5, 0)
+                                        imageButton.Size = UDim2.new(0, 25, 0, 25)
+                                        imageButton.ZIndex = 2
+                                        imageButton.Image = "rbxassetid://3926305904"
+                                        imageButton.ImageColor3 = getgenv().UIColor["Dropdown Selected Check Color"]
+                                        imageButton.ImageRectOffset = Vector2.new(312, 4)
+                                        imageButton.ImageRectSize = Vector2.new(24, 24)
+                                        local imageTransparency = entry and 0 or 1
+                                        imageButton.ImageTransparency = imageTransparency
+                                        sampleItemButton.Name = "SampleItemButton"
+                                        sampleItemButton.Parent = frame
+                                        sampleItemButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+                                        sampleItemButton.BackgroundTransparency = 1
+                                        sampleItemButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+                                        sampleItemButton.BorderSizePixel = 0
+                                        sampleItemButton.Size = UDim2.new(1, 0, 1, 0)
+                                        sampleItemButton.Font = Enum.Font.SourceSans
+                                        sampleItemButton.TextColor3 = getgenv().UIColor["Text Color"]
+                                        sampleItemButton.TextSize = 14
+                                        sampleItemButton.TextTransparency = 1
+
+                                        sampleItemButton.MouseEnter:Connect(function()
+                                            if entry then
+                                                return
+                                            end
+                                            TweenService
+                                                :Create(
+                                                    sampleItemBG,
+                                                    TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+                                                    { BackgroundColor3 = Color3.fromRGB(255, 255, 255) }
+                                                )
+                                                :Play()
+                                            TweenService
+                                                :Create(
+                                                    sampleItemBG,
+                                                    TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+                                                    { BackgroundTransparency = 0.7 }
+                                                )
+                                                :Play()
+                                        end)
+
+                                        sampleItemButton.MouseLeave:Connect(function()
+                                            if entry then
+                                                return
+                                            end
+                                            TweenService
+                                                :Create(
+                                                    sampleItemBG,
+                                                    TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+                                                    { BackgroundColor3 = Color3.fromRGB(255, 255, 255) }
+                                                )
+                                                :Play()
+                                            TweenService
+                                                :Create(
+                                                    sampleItemBG,
+                                                    TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+                                                    { BackgroundTransparency = 1 }
+                                                )
+                                                :Play()
+                                        end)
+
+                                        sampleItemButton.MouseButton1Click:Connect(function()
+                                            local value
+
+                                            if entry then
+                                                value = false
+                                            else
+                                                value = true
+                                            end
+
+                                            entry = value
+                                            local create = TweenService.Create
+                                            local tweenInfo =
+                                                TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"])
+                                            local data = {}
+                                            local item = entry
+                                            local imageTransparency2 = item and 0 or 1
+                                            data.ImageTransparency = imageTransparency2
+                                            create(TweenService, imageButton, tweenInfo, data):Play()
+                                            local result = TweenService.Create
+                                            local animation =
+                                                TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"])
+                                            local store = {}
+                                            local record = entry
+                                            local dropdownSelectedCheckColor2 = record
+                                                    and getgenv().UIColor["Dropdown Selected Check Color"]
+                                                or Color3.fromRGB(255, 255, 255)
+                                            store.BackgroundColor3 = dropdownSelectedCheckColor2
+                                            result(TweenService, sampleItemBG, animation, store):Play()
+                                            local temp = TweenService.Create
+                                            local other = TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"])
+                                            local collection = {}
+                                            local alt = entry
+                                            local backgroundTransparency3 = alt and 0.5 or 1
+                                            collection.BackgroundTransparency = backgroundTransparency3
+                                            temp(TweenService, sampleItemBG, other, collection):Play()
+
+                                            if listener then
+                                                listener(index, entry)
+                                                payload[index] = entry
+                                            end
+
+                                            if extra then
+                                                textColorPlaceholder.PlaceholderText = word .. ": "
+                                            else
+                                                textColorPlaceholder.Text = word .. ": "
+                                            end
+                                        end)
+                                    end
+                                elseif alt then
+                                    for index, value in sortPairs(payload) do
+                                        local text = tostring(value.Title)
+                                        local entry = text or ""
+                                        local amount = tonumber(value.Min)
+                                        local item = amount or 0
+                                        local total = tonumber(value.Max)
+                                        local result = total or 100
+                                        local precise = value.Precise
+                                        local extra = precise or false
+                                        local offset = tonumber(value.Default)
+                                        local record = offset or item
+                                        local frame = Instance.new("Frame")
+                                        local sliderCorner = Instance.new("UICorner")
+                                        local background1 = Instance.new("Frame")
+                                        local sliderBGCorner = Instance.new("UICorner")
+                                        local textColor = Instance.new("TextLabel")
+                                        local sliderBar = Instance.new("Frame")
+                                        local sliderButton = Instance.new("TextButton")
+                                        local sliderBarCorner = Instance.new("UICorner")
+                                        local temp = Instance.new("Frame")
+                                        local barCorner = Instance.new("UICorner")
+                                        local background2 = Instance.new("Frame")
+                                        local sliderbox = Instance.new("UICorner")
+                                        local other = Instance.new("TextBox")
+                                        frame.Name = string.lower(value.Title)
+                                        frame.Parent = card
+                                        frame.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+                                        frame.BackgroundTransparency = 1
+                                        frame.Position = UDim2.new(0, 0, 0.208333328, 0)
+                                        frame.Size = UDim2.new(1, 0, 0, 50)
+                                        sliderCorner.CornerRadius = UDim.new(0, 4)
+                                        sliderCorner.Name = "SliderCorner"
+                                        sliderCorner.Parent = frame
+                                        background1.Name = "Background1"
+                                        background1.Parent = frame
+                                        background1.AnchorPoint = Vector2.new(0.5, 0.5)
+                                        background1.Position = UDim2.new(0.5, 0, 0.5, 0)
+                                        background1.Size = UDim2.new(1, -10, 1, 0)
+                                        background1.BackgroundColor3 = getgenv().UIColor["Background 1 Color"]
+                                        background1.BackgroundTransparency =
+                                            getgenv().UIColor["Background 1 Transparency"]
+                                        sliderBGCorner.CornerRadius = UDim.new(0, 4)
+                                        sliderBGCorner.Name = "SliderBGCorner"
+                                        sliderBGCorner.Parent = background1
+                                        textColor.Name = "TextColor"
+                                        textColor.Parent = background1
+                                        textColor.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                                        textColor.BackgroundTransparency = 1
+                                        textColor.Position = UDim2.new(0, 10, 0, 0)
+                                        textColor.Size = UDim2.new(1, -10, 0, 25)
+                                        textColor.Font = Enum.Font.GothamBlack
+                                        textColor.Text = entry
+                                        textColor.TextSize = 14
+                                        textColor.TextXAlignment = Enum.TextXAlignment.Left
+                                        textColor.TextColor3 = getgenv().UIColor["Text Color"]
+                                        sliderBar.Name = "SliderBar"
+                                        sliderBar.Parent = frame
+                                        sliderBar.AnchorPoint = Vector2.new(0.5, 0.5)
+                                        sliderBar.Position = UDim2.new(0.5, 0, 0.5, 14)
+                                        sliderBar.Size = UDim2.new(1, -20, 0, 6)
+                                        sliderBar.BackgroundColor3 = getgenv().UIColor["Background 2 Color"]
+                                        sliderButton.Name = "SliderButton "
+                                        sliderButton.Parent = sliderBar
+                                        sliderButton.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                                        sliderButton.BackgroundTransparency = 1
+                                        sliderButton.Size = UDim2.new(1, 0, 1, 0)
+                                        sliderButton.Font = Enum.Font.GothamBold
+                                        sliderButton.Text = ""
+                                        sliderButton.TextColor3 = Color3.fromRGB(230, 230, 230)
+                                        sliderButton.TextSize = 14
+                                        sliderBarCorner.CornerRadius = UDim.new(1, 0)
+                                        sliderBarCorner.Name = "SliderBarCorner"
+                                        sliderBarCorner.Parent = sliderBar
+                                        temp.Name = "Bar"
+                                        temp.BorderSizePixel = 0
+                                        temp.Parent = sliderBar
+                                        temp.Size = UDim2.new(0, 0, 1, 0)
+                                        temp.BackgroundColor3 = getgenv().UIColor["Slider Line Color"]
+                                        barCorner.CornerRadius = UDim.new(1, 0)
+                                        barCorner.Name = "BarCorner"
+                                        barCorner.Parent = temp
+                                        background2.Name = "Background2"
+                                        background2.Parent = frame
+                                        background2.AnchorPoint = Vector2.new(1, 0)
+                                        background2.Position = UDim2.new(1, -10, 0, 5)
+                                        background2.Size = UDim2.new(0, 150, 0, 25)
+                                        background2.BackgroundColor3 = getgenv().UIColor["Background 2 Color"]
+                                        sliderbox.CornerRadius = UDim.new(0, 4)
+                                        sliderbox.Name = "Sliderbox"
+                                        sliderbox.Parent = background2
+                                        other.Name = "TextColor"
+                                        other.Parent = background2
+                                        other.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                                        other.BackgroundTransparency = 1
+                                        other.Size = UDim2.new(1, 0, 1, 0)
+                                        other.Font = Enum.Font.GothamBold
+                                        other.Text = ""
+                                        other.TextSize = 14
+                                        other.TextColor3 = getgenv().UIColor["Text Color"]
+
+                                        sliderButton.MouseEnter:Connect(function()
+                                            TweenService
+                                                :Create(
+                                                    temp,
+                                                    TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]),
+                                                    {
+                                                        BackgroundColor3 = getgenv().UIColor["Slider Highlight Color"],
+                                                    }
+                                                )
+                                                :Play()
+                                        end)
+
+                                        sliderButton.MouseLeave:Connect(function()
+                                            TweenService
+                                                :Create(
+                                                    temp,
+                                                    TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]),
+                                                    { BackgroundColor3 = getgenv().UIColor["Slider Line Color"] }
+                                                )
+                                                :Play()
+                                        end)
+
+                                        local function apply(value)
+                                            other.Text = tostring(value)
+                                            payload[index].Default = value
+                                            data[index] = value
+                                        end
+
+                                        if record then
+                                            if record <= item then
+                                                record = item
+                                            elseif result <= record then
+                                                record = result
+                                            end
+
+                                            temp.Size = UDim2.new(1 - (result - record) / (result - item), 0, 0, 6)
+                                            apply(record)
+                                        end
+
+                                        if secondary then
+                                            local isEnabled = false
+                                            local value = nil
+                                            local amount = 0
+
+                                            sliderButton.InputBegan:Connect(function(input)
+                                                if
+                                                    input.UserInputType == Enum.UserInputType.MouseButton1
+                                                    or input.UserInputType == Enum.UserInputType.Touch
+                                                then
+                                                    amount = tick()
+
+                                                    input.Changed:Connect(function()
+                                                        if input.UserInputState == Enum.UserInputState.End then
+                                                            isEnabled = false
+                                                            amount = 0
+                                                        end
+                                                    end)
+                                                end
+                                            end)
+
+                                            sliderButton.InputEnded:Connect(function(input)
+                                                if
+                                                    input.UserInputType == Enum.UserInputType.MouseButton1
+                                                    or input.UserInputType == Enum.UserInputType.Touch
+                                                then
+                                                    isEnabled = false
+                                                    amount = 0
+                                                end
+                                            end)
+
+                                            sliderButton.InputChanged:Connect(function(input)
+                                                if
+                                                    input.UserInputType == Enum.UserInputType.MouseMovement
+                                                    or input.UserInputType == Enum.UserInputType.Touch
+                                                then
+                                                    value = input
+                                                end
+                                            end)
+
+                                            RunService.RenderStepped:Connect(function()
+                                                if amount > 0 and tick() - amount >= 0 and not isEnabled then
+                                                    isEnabled = true
+                                                end
+
+                                                if isEnabled and value then
+                                                    local entry = (result - item) / 365 * temp.AbsoluteSize.X + item
+                                                    local payload = extra and tonumber(string.format("%.1f", entry))
+                                                        or math.floor(entry)
+                                                    apply(payload)
+                                                    temp.Size = UDim2.new(
+                                                        0,
+                                                        math.clamp(value.Position.X - temp.AbsolutePosition.X, 0, 365),
+                                                        0,
+                                                        6
+                                                    )
+
+                                                    listener({
+                                                        Type = "SliderDropdown",
+                                                        KeyName = index,
+                                                        Value = payload,
+                                                        State = table.clone(data),
+                                                    })
+                                                end
+                                            end)
+                                        else
+                                            local isEnabled = false
+                                            local value = nil
+                                            local amount = 0
+
+                                            sliderButton.InputBegan:Connect(function(input)
+                                                if
+                                                    input.UserInputType == Enum.UserInputType.MouseButton1
+                                                    or input.UserInputType == Enum.UserInputType.Touch
+                                                then
+                                                    amount = tick()
+
+                                                    input.Changed:Connect(function()
+                                                        if input.UserInputState == Enum.UserInputState.End then
+                                                            isEnabled = false
+                                                            amount = 0
+                                                        end
+                                                    end)
+                                                end
+                                            end)
+
+                                            sliderButton.InputEnded:Connect(function(input)
+                                                if
+                                                    input.UserInputType == Enum.UserInputType.MouseButton1
+                                                    or input.UserInputType == Enum.UserInputType.Touch
+                                                then
+                                                    isEnabled = false
+                                                    amount = 0
+                                                end
+                                            end)
+
+                                            sliderButton.InputChanged:Connect(function(input)
+                                                if
+                                                    input.UserInputType == Enum.UserInputType.MouseMovement
+                                                    or input.UserInputType == Enum.UserInputType.Touch
+                                                then
+                                                    value = input
+                                                end
+                                            end)
+
+                                            RunService.RenderStepped:Connect(function()
+                                                if amount > 0 and tick() - amount >= 0 and not isEnabled then
+                                                    isEnabled = true
+                                                end
+
+                                                if isEnabled and value then
+                                                    local entry = (result - item) / 365 * temp.AbsoluteSize.X + item
+                                                    local payload = extra and tonumber(string.format("%.1f", entry))
+                                                        or math.floor(entry)
+                                                    apply(payload)
+                                                    temp.Size = UDim2.new(
+                                                        0,
+                                                        math.clamp(value.Position.X - temp.AbsolutePosition.X, 0, 365),
+                                                        0,
+                                                        6
+                                                    )
+
+                                                    listener({
+                                                        Type = "SliderDropdown",
+                                                        KeyName = index,
+                                                        Value = payload,
+                                                        State = table.clone(data),
+                                                    })
+                                                end
+                                            end)
+                                        end
+
+                                        local function invoke(value, entry)
+                                            local amount = tonumber(value)
+                                            local payload = amount
+                                            if not amount then
+                                                return
+                                            end
+
+                                            if amount <= item then
+                                                payload = item
+                                            elseif result <= amount then
+                                                payload = result
+                                            end
+
+                                            temp.Size = UDim2.new(1 - (result - payload) / (result - item), 0, 0, 6)
+                                            apply(payload)
+
+                                            if entry then
+                                                listener({
+                                                    Type = "SliderDropdown",
+                                                    KeyName = index,
+                                                    Value = payload,
+                                                    State = table.clone(data),
+                                                })
+                                            end
+                                        end
+
+                                        other.FocusLost:Connect(function()
+                                            invoke(other.Text, true)
+                                        end)
+
+                                        store[index] = { Bar = temp, TextBox = other, Min = item, Max = result }
+                                    end
+                                else
+                                    local function handler(value)
+                                        local item = detail and table.find(entry, value) ~= nil
+                                        return item
+                                    end
+
+                                    local function run(value)
+                                        local entry
+
+                                        if detail then
+                                            entry = false
+                                        else
+                                            entry = true
+                                        end
+
+                                        if entry then
+                                            entry = stringValue.Value == value
+                                        end
+
+                                        return entry
+                                    end
+
+                                    for index, value in sortPairs(payload) do
+                                        if typeof(value) == "string" then
+                                            local frame = Instance.new("Frame")
+                                            local sampleItemCorner = Instance.new("UICorner")
+                                            local sampleItemBG = Instance.new("Frame")
+                                            local sampleItemBGCorner = Instance.new("UICorner")
+                                            local sampleItemTitle = Instance.new("TextLabel")
+                                            local imageButton = Instance.new("ImageButton")
+                                            local sampleItemButton = Instance.new("TextButton")
+                                            frame.Name = string.lower(value)
+                                            frame.Parent = card
+                                            frame.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+                                            frame.BackgroundTransparency = 1
+                                            frame.BorderColor3 = Color3.fromRGB(27, 42, 53)
+                                            frame.LayoutOrder = 1
+                                            frame.Position = UDim2.new(0, 0, 0.208333328, 0)
+                                            frame.Size = UDim2.new(1, 0, 0, 25)
+                                            sampleItemCorner.CornerRadius = UDim.new(0, 4)
+                                            sampleItemCorner.Name = "SampleItemCorner"
+                                            sampleItemCorner.Parent = frame
+                                            sampleItemBG.Name = "SampleItemBG"
+                                            sampleItemBG.Parent = frame
+                                            sampleItemBG.AnchorPoint = Vector2.new(0.5, 0.5)
+                                            sampleItemBG.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+                                            sampleItemBG.BackgroundTransparency = 1
+                                            sampleItemBG.BorderColor3 = Color3.fromRGB(27, 42, 53)
+                                            sampleItemBG.Position = UDim2.new(0.5, 0, 0.5, 0)
+                                            sampleItemBG.Size = UDim2.new(1, 0, 1, 0)
+                                            sampleItemBGCorner.CornerRadius = UDim.new(0, 4)
+                                            sampleItemBGCorner.Name = "SampleItemBGCorner"
+                                            sampleItemBGCorner.Parent = sampleItemBG
+                                            local item = nil
+
+                                            if detail then
+                                                local orderLabel = Instance.new("TextLabel")
+                                                item = orderLabel
+                                                orderLabel.Name = "OrderLabel"
+                                                orderLabel.Parent = sampleItemBG
+                                                orderLabel.AnchorPoint = Vector2.new(0, 0.5)
+                                                orderLabel.Position = UDim2.new(0, 6, 0.5, 0)
+                                                orderLabel.Size = UDim2.new(0, 22, 0, 22)
+                                                orderLabel.BackgroundTransparency = 1
+                                                orderLabel.Font = Enum.Font.GothamBold
+                                                orderLabel.TextSize = 12
+                                                orderLabel.TextColor3 = Color3.new(1, 1, 1)
+                                                orderLabel.TextXAlignment = Enum.TextXAlignment.Center
+                                                orderLabel.Text = ""
+                                            end
+
+                                            if detail then
+                                                local result = entry
+                                                local data = result or {}
+                                                entry = data
+                                                local items = table.find(entry, value)
+
+                                                if items then
+                                                    item.Text = tostring(items)
+                                                    sampleItemBG.BackgroundTransparency = 0.4
+                                                    sampleItemBG.BackgroundColor3 =
+                                                        getgenv().UIColor["Dropdown Selected Check Color"]
+                                                    imageButton.ImageTransparency = 0
+                                                    frame.LayoutOrder = items
+                                                else
+                                                    item.Text = ""
+
+                                                    if stringValue.Value ~= value then
+                                                        sampleItemBG.BackgroundTransparency = 1
+                                                    end
+
+                                                    imageButton.ImageTransparency = 1
+                                                    frame.LayoutOrder = 999
+                                                end
+                                            end
+
+                                            sampleItemTitle.Name = "SampleItemTitle"
+                                            sampleItemTitle.Parent = sampleItemBG
+                                            sampleItemTitle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+                                            sampleItemTitle.BackgroundTransparency = 1
+                                            sampleItemTitle.BorderColor3 = Color3.fromRGB(27, 42, 53)
+                                            sampleItemTitle.Position = UDim2.new(0, 10, 0, 0)
+                                            sampleItemTitle.Size = UDim2.new(1, -40, 0, 25)
+                                            sampleItemTitle.Font = Enum.Font.GothamBlack
+                                            sampleItemTitle.Text = value
+                                            sampleItemTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+                                            sampleItemTitle.TextSize = 14
+                                            sampleItemTitle.TextStrokeTransparency = 0.5
+                                            sampleItemTitle.TextXAlignment = Enum.TextXAlignment.Left
+                                            imageButton.Name = "SampleItemCheck"
+                                            imageButton.Parent = sampleItemBG
+                                            imageButton.AnchorPoint = Vector2.new(1, 0.5)
+                                            imageButton.BackgroundTransparency = 1
+                                            imageButton.Position = UDim2.new(1, 0, 0.5, 0)
+                                            imageButton.Size = UDim2.new(0, 25, 0, 25)
+                                            imageButton.ZIndex = 2
+                                            imageButton.Image = "rbxassetid://3926305904"
+                                            imageButton.ImageColor3 = getgenv().UIColor["Dropdown Selected Check Color"]
+                                            imageButton.ImageRectOffset = Vector2.new(312, 4)
+                                            imageButton.ImageRectSize = Vector2.new(24, 24)
+                                            imageButton.ImageTransparency = 1
+                                            sampleItemButton.Name = "SampleItemButton"
+                                            sampleItemButton.Parent = frame
+                                            sampleItemButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+                                            sampleItemButton.BackgroundTransparency = 1
+                                            sampleItemButton.BorderColor3 = Color3.fromRGB(0, 0, 0)
+                                            sampleItemButton.BorderSizePixel = 0
+                                            sampleItemButton.Size = UDim2.new(1, 0, 1, 0)
+                                            sampleItemButton.Font = Enum.Font.SourceSans
+                                            sampleItemButton.TextColor3 = getgenv().UIColor["Text Color"]
+                                            sampleItemButton.TextSize = 14
+                                            sampleItemButton.TextTransparency = 1
+
+                                            sampleItemButton.MouseEnter:Connect(function()
+                                                if handler(value) or run(value) then
+                                                    return
+                                                end
+                                                TweenService
+                                                    :Create(
+                                                        sampleItemBG,
+                                                        TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+                                                        { BackgroundColor3 = Color3.fromRGB(255, 255, 255) }
+                                                    )
+                                                    :Play()
+                                                TweenService
+                                                    :Create(
+                                                        sampleItemBG,
+                                                        TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+                                                        { BackgroundTransparency = 0.7 }
+                                                    )
+                                                    :Play()
+                                            end)
+
+                                            sampleItemButton.MouseLeave:Connect(function()
+                                                if handler(value) or run(value) then
+                                                    return
+                                                end
+                                                TweenService
+                                                    :Create(
+                                                        sampleItemBG,
+                                                        TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+                                                        { BackgroundColor3 = Color3.fromRGB(255, 255, 255) }
+                                                    )
+                                                    :Play()
+                                                TweenService
+                                                    :Create(
+                                                        sampleItemBG,
+                                                        TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+                                                        { BackgroundTransparency = 1 }
+                                                    )
+                                                    :Play()
+                                            end)
+
+                                            sampleItemButton.MouseButton1Click:Connect(function()
+                                                if not detail then
+                                                    if extra then
+                                                        local entry = word .. ": " .. value
+                                                        local placeholderText = entry or ""
+                                                        textColorPlaceholder.PlaceholderText = placeholderText
+                                                        stringValue.Value = value
+                                                    else
+                                                        local entry = word .. ": " .. value
+                                                        local item = entry or ""
+                                                        textColorPlaceholder.Text = item
+                                                        stringValue.Value = value
+                                                    end
+
+                                                    TweenService
+                                                        :Create(
+                                                            sampleItemBG,
+                                                            TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+                                                            {
+                                                                BackgroundColor3 = getgenv().UIColor["Dropdown Selected Check Color"],
+                                                            }
+                                                        )
+                                                        :Play()
+
+                                                    TweenService
+                                                        :Create(
+                                                            sampleItemBG,
+                                                            TweenInfo.new(getgenv().UIColor["Tween Animation 1 Speed"]),
+                                                            { BackgroundTransparency = 0.5 }
+                                                        )
+                                                        :Play()
+
+                                                    if listener then
+                                                        listener(value)
+                                                    end
+
+                                                    if extra then
+                                                        textColorPlaceholder.Text = ""
+                                                    end
+
+                                                    record()
+                                                    return
+                                                end
+
+                                                local items = table.find(entry, value)
+
+                                                if items then
+                                                    table.remove(entry, items)
+                                                else
+                                                    table.insert(entry, value)
+                                                end
+
+                                                if extra then
+                                                    local placeholderText = word .. ": " .. table.concat(entry, " > ")
+                                                    textColorPlaceholder.PlaceholderText = placeholderText
+                                                else
+                                                    local value = word .. ": " .. table.concat(entry, " > ")
+                                                    textColorPlaceholder.Text = value
+                                                end
+
+                                                record()
+
+                                                if listener then
+                                                    listener(entry)
+                                                end
+                                            end)
+
+                                            if stringValue.Value == value then
+                                                sampleItemBG.BackgroundTransparency = 0.5
+                                                sampleItemBG.BackgroundColor3 =
+                                                    getgenv().UIColor["Dropdown Selected Check Color"]
+                                                frame.LayoutOrder = 0
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+
+                            if extra then
+                                textColorPlaceholder.Changed:Connect(function()
+                                    handler()
+                                    run()
+                                end)
+                            end
+
+                            if detail and typeof(default) == "table" then
+                                local count = #default > 0 and table.concat(default, " > ") or "None"
+
+                                if extra then
+                                    textColorPlaceholder.PlaceholderText = word .. ": " .. count
+                                else
+                                    textColorPlaceholder.Text = word .. ": " .. count
+                                end
+                            elseif typeof(default) == "table" then
+                                if alt then
+                                    textColorPlaceholder.Text = ""
+                                    textColorPlaceholder.PlaceholderText = word .. ": "
+                                elseif other then
+                                    if extra then
+                                        textColorPlaceholder.PlaceholderText = word .. ": "
+                                    else
+                                        textColorPlaceholder.Text = word .. ": "
+                                    end
+                                end
+                            else
+                                listener(default)
+
+                                if extra then
+                                    local text = tostring
+                                    local fallback = default or ""
+                                    textColorPlaceholder.PlaceholderText = word .. ": " .. text(fallback)
+                                else
+                                    local text = tostring
+                                    local fallback = default or ""
+                                    local value = word .. ": " .. text(fallback)
+                                    textColorPlaceholder.Text = value
+                                end
+                            end
+
+                            button.MouseButton1Click:Connect(function()
+                                record()
+                                local value
+
+                                if isEnabled then
+                                    value = false
+                                else
+                                    value = true
+                                end
+
+                                isEnabled = value
+                                local entry = isEnabled
+                                local item = entry and UDim2.new(1, 0, 0, 170) or UDim2.new(1, 0, 0, 0)
+                                local result = isEnabled
+                                local data = result and UDim2.new(1, 0, 0, 200) or UDim2.new(1, 0, 0, 25)
+                                local payload = isEnabled
+                                local amount = payload and 90 or 0
+                                TweenService
+                                    :Create(
+                                        row,
+                                        TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]),
+                                        { Size = item }
+                                    )
+                                    :Play()
+                                TweenService
+                                    :Create(
+                                        panel,
+                                        TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]),
+                                        { Size = data }
+                                    )
+                                    :Play()
+                                TweenService
+                                    :Create(
+                                        image,
+                                        TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]),
+                                        { Rotation = amount }
+                                    )
+                                    :Play()
+                            end)
+
+                            local functionCreate = {
+                                rf = record,
+                                ClearText = function(value, entry)
+                                    if detail and typeof(entry) == "table" then
+                                        local count = #entry > 0 and table.concat(entry, " > ") or "None"
+
+                                        if extra then
+                                            textColorPlaceholder.PlaceholderText = word .. ": " .. count
+                                        else
+                                            textColorPlaceholder.Text = word .. ": " .. count
+                                        end
+
+                                        return
+                                    end
+
+                                    if other then
+                                        local text = tostring
+                                        local value = entry or ""
+                                        local item = word .. ": " .. text(value)
+                                        textColorPlaceholder.Text = item
+                                    elseif extra then
+                                        local text = tostring
+                                        local value = entry or ""
+                                        local placeholderText = word .. ": " .. text(value)
+                                        textColorPlaceholder.PlaceholderText = placeholderText
+                                    else
+                                        local text = tostring
+                                        local value = entry or ""
+                                        local item = word .. ": " .. text(value)
+                                        textColorPlaceholder.Text = item
+                                    end
+                                end,
+                                SetValue = function(value)
+                                    if detail and typeof(value) == "table" then
+                                        entry = table.clone(value)
+                                        local count = #entry > 0 and table.concat(entry, " > ") or "None"
+
+                                        if extra then
+                                            textColorPlaceholder.PlaceholderText = word .. ": " .. count
+                                        else
+                                            textColorPlaceholder.Text = word .. ": " .. count
+                                        end
+
+                                        record()
+                                        return
+                                    end
+
+                                    if typeof(value) == "string" then
+                                        if table.find(payload, value) then
+                                            stringValue.Value = value
+                                        else
+                                            if payload[value] == nil then
+                                                warn("[Dropdown:SetValue] Value not found:", value)
+                                                return
+                                            end
+                                            stringValue.Value = value
+                                        end
+
+                                        if extra then
+                                            textColorPlaceholder.PlaceholderText = word .. ": " .. value
+                                        else
+                                            textColorPlaceholder.Text = word .. ": " .. value
+                                        end
+
+                                        record()
+
+                                        if listener then
+                                            listener(value)
+                                        end
+                                    end
+                                end,
+                                SetSubValue = function(value, entry, item)
+                                    if not store then
+                                        return
+                                    end
+                                    local result = store[entry]
+                                    if not result then
+                                        return
+                                    end
+                                    local amount = tonumber(item)
+                                    if not amount then
+                                        return
+                                    end
+                                    local min = result.Min
+                                    local extra = min or 0
+                                    local max = result.Max
+                                    local other = max or 100
+                                    local total = math.clamp(amount, extra, other)
+                                    data[entry] = total
+                                    payload[entry].Default = total
+                                    result.Bar.Size = UDim2.new((total - extra) / (other - extra), 0, 0, 6)
+                                    result.TextBox.Text = tostring(total)
+
+                                    if listener then
+                                        listener({
+                                            Type = "SliderDropdown",
+                                            KeyName = entry,
+                                            Value = total,
+                                            State = table.clone(data),
+                                        })
+                                    end
+                                end,
+                                GetNewList = function(value, entry)
+                                    stringValue.Value = ""
+                                    isEnabled = false
+                                    local udim = UDim2.new(1, 0, 0, 0)
+                                    local item = isEnabled
+                                    local result = item and UDim2.new(1, 0, 0, 200) or UDim2.new(1, 0, 0, 25)
+                                    local data = isEnabled
+                                    local amount = data and 90 or 0
+                                    TweenService
+                                        :Create(
+                                            row,
+                                            TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]),
+                                            { Size = udim }
+                                        )
+                                        :Play()
+                                    TweenService
+                                        :Create(
+                                            panel,
+                                            TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]),
+                                            { Size = result }
+                                        )
+                                        :Play()
+                                    TweenService
+                                        :Create(
+                                            image,
+                                            TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]),
+                                            { Rotation = amount }
+                                        )
+                                        :Play()
+                                    payload = {}
+                                    payload = entry
+                                    record()
+
+                                    if extra then
+                                        textColorPlaceholder.PlaceholderText = word .. ": "
+                                    else
+                                        textColorPlaceholder.Text = word .. ": "
+                                    end
+                                end,
+                            }
+
+                            option.FunctionCreate = functionCreate
+                            option.Page_Name = text
+                            option.Section_Name = sectionName
+                            Library:RegisterOption(option, callback)
+                            return functionCreate
+                        end,
+                        CreateBind = function(option, callback)
+                            local text = tostring(option.Title)
+                            local value = text or ""
+                            local key = option.Key
+                            local default = option.Default or option.Key
+                            local word = tostring(default):match("UserInputType") and "UserInputType" or "KeyCode"
+                            local onChange = callback or function() end
+                            local caption = tostring(key):gsub("Enum.UserInputType.", "")
+                            tostring(caption):gsub("Enum.KeyCode.", "")
+                            local panel = Instance.new("Frame")
+                            local bindCorner = Instance.new("UICorner")
+                            local background1 = Instance.new("Frame")
+                            local buttonCorner = Instance.new("UICorner")
+                            local textColor = Instance.new("TextLabel")
+                            Instance.new("TextButton")
+                            local background2 = Instance.new("Frame")
+                            local extra = Instance.new("UICorner")
+                            local bindkey = Instance.new("TextButton")
+                            panel.Name = value .. "bguvl"
+                            panel.Parent = frame
+                            panel.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+                            panel.BackgroundTransparency = 1
+                            panel.Position = UDim2.new(0, 0, 0.208333328, 0)
+                            panel.Size = UDim2.new(1, 0, 0, 35)
+                            bindCorner.CornerRadius = UDim.new(0, 4)
+                            bindCorner.Name = "BindCorner"
+                            bindCorner.Parent = panel
+                            background1.Name = "Background1"
+                            background1.Parent = panel
+                            background1.AnchorPoint = Vector2.new(0.5, 0.5)
+                            background1.Position = UDim2.new(0.5, 0, 0.5, 0)
+                            background1.Size = UDim2.new(1, -10, 1, 0)
+                            background1.BackgroundColor3 = getgenv().UIColor["Background 1 Color"]
+                            background1.BackgroundTransparency = getgenv().UIColor["Background 1 Transparency"]
+                            buttonCorner.CornerRadius = UDim.new(0, 4)
+                            buttonCorner.Name = "ButtonCorner"
+                            buttonCorner.Parent = background1
+                            textColor.Name = "TextColor"
+                            textColor.Parent = background1
+                            textColor.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            textColor.BackgroundTransparency = 1
+                            textColor.Position = UDim2.new(0, 10, 0, 0)
+                            textColor.Size = UDim2.new(1, -10, 1, 0)
+                            textColor.Font = Enum.Font.GothamBlack
+                            textColor.Text = value
+                            textColor.TextSize = 14
+                            textColor.TextXAlignment = Enum.TextXAlignment.Left
+                            textColor.TextColor3 = getgenv().UIColor["Text Color"]
+                            background2.Name = "Background2"
+                            background2.Parent = background1
+                            background2.AnchorPoint = Vector2.new(1, 0.5)
+                            background2.Position = UDim2.new(1, -5, 0.5, 0)
+                            background2.Size = UDim2.new(0, 150, 0, 25)
+                            background2.BackgroundColor3 = getgenv().UIColor["Background 2 Color"]
+                            extra.CornerRadius = UDim.new(0, 4)
+                            extra.Name = "ButtonCorner"
+                            extra.Parent = background2
+                            bindkey.Name = "Bindkey"
+                            bindkey.Parent = background2
+                            bindkey.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            bindkey.BackgroundTransparency = 1
+                            bindkey.Size = UDim2.new(1, 0, 1, 0)
+                            bindkey.Font = Enum.Font.GothamBold
+                            bindkey.Text = tostring(default):gsub("Enum.KeyCode.", "")
+                            bindkey.TextSize = 14
+                            bindkey.TextColor3 = getgenv().UIColor["Text Color"]
+                            local data = {}
+                            data[Enum.UserInputType.MouseButton1] = "Mouse1"
+                            data[Enum.UserInputType.MouseButton2] = "Mouse2"
+                            data[Enum.UserInputType.MouseButton3] = "Mouse3"
+
+                            bindkey.MouseButton1Click:Connect(function()
+                                local connection = nil
+                                bindkey.Text = "..."
+
+                                connection = game:GetService("UserInputService").InputBegan:Connect(function(input)
+                                    if data[input.UserInputType] then
+                                        bindkey.Text = data[input.UserInputType]
+
+                                        spawn(function()
+                                            wait(0.1)
+                                            default = input.UserInputType
+                                            word = "UserInputType"
+                                        end)
+                                    elseif input.KeyCode ~= Enum.KeyCode.Unknown then
+                                        bindkey.Text = tostring(input.KeyCode):gsub("Enum.KeyCode.", "")
+
+                                        spawn(function()
+                                            wait(0.1)
+                                            default = input.KeyCode
+                                            word = "KeyCode"
+                                        end)
+                                    end
+
+                                    connection:Disconnect()
+                                end)
+                            end)
+
+                            game:GetService("UserInputService").InputBegan:Connect(function(input)
+                                if default == input.UserInputType or default == input.KeyCode then
+                                    onChange(default)
+                                end
+                            end)
+                        end,
+                        CreateBox = function(option, callback)
+                            local word = tostring(option.Title)
+                            local value = word or ""
+                            local caption = tostring(option.Placeholder)
+                            local placeholderText = caption or ""
+                            local default = option.Default
+                            local fallback = default or false
+                            local number = option.Number
+                            local amount = number or false
+                            local onChange = callback or function() end
+                            local boxFrame = Instance.new("Frame")
+                            local boxCorner = Instance.new("UICorner")
+                            local background1 = Instance.new("Frame")
+                            local buttonCorner = Instance.new("UICorner")
+                            local textColor = Instance.new("TextLabel")
+                            local background2 = Instance.new("Frame")
+                            local extra = Instance.new("UICorner")
+                            local textColorPlaceholder = Instance.new("TextBox")
+                            local textNSBoxLineeeee = Instance.new("Frame")
+                            local corner = Instance.new("UICorner")
+                            boxFrame.Name = "BoxFrame"
+                            boxFrame.Parent = frame
+                            boxFrame.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+                            boxFrame.BackgroundTransparency = 1
+                            boxFrame.Position = UDim2.new(0, 0, 0.208333328, 0)
+                            boxFrame.Size = UDim2.new(1, 0, 0, 60)
+                            boxCorner.CornerRadius = UDim.new(0, 4)
+                            boxCorner.Name = "BoxCorner"
+                            boxCorner.Parent = boxFrame
+                            background1.Name = "Background1"
+                            background1.Parent = boxFrame
+                            background1.AnchorPoint = Vector2.new(0.5, 0.5)
+                            background1.Position = UDim2.new(0.5, 0, 0.5, 0)
+                            background1.Size = UDim2.new(1, -10, 1, 0)
+                            background1.BackgroundColor3 = getgenv().UIColor["Background 1 Color"]
+                            background1.BackgroundTransparency = getgenv().UIColor["Background 1 Transparency"]
+                            buttonCorner.CornerRadius = UDim.new(0, 4)
+                            buttonCorner.Name = "ButtonCorner"
+                            buttonCorner.Parent = background1
+                            textColor.Name = "TextColor"
+                            textColor.Parent = background1
+                            textColor.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            textColor.BackgroundTransparency = 1
+                            textColor.Position = UDim2.new(0, 10, 0, 0)
+                            textColor.Size = UDim2.new(1, -10, 0.5, 0)
+                            textColor.Font = Enum.Font.GothamBlack
+                            textColor.Text = value
+                            textColor.TextSize = 14
+                            textColor.TextXAlignment = Enum.TextXAlignment.Left
+                            textColor.TextColor3 = getgenv().UIColor["Text Color"]
+                            background2.Name = "Background2"
+                            background2.Parent = background1
+                            background2.AnchorPoint = Vector2.new(1, 0.5)
+                            background2.ClipsDescendants = true
+                            background2.Position = UDim2.new(1, -5, 0, 40)
+                            background2.Size = UDim2.new(1, -10, 0, 25)
+                            background2.BackgroundColor3 = getgenv().UIColor["Background 2 Color"]
+                            extra.CornerRadius = UDim.new(0, 4)
+                            extra.Name = "ButtonCorner"
+                            extra.Parent = background2
+                            textColorPlaceholder.Name = "TextColorPlaceholder"
+                            textColorPlaceholder.Parent = background2
+                            textColorPlaceholder.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            textColorPlaceholder.BackgroundTransparency = 1
+                            textColorPlaceholder.Position = UDim2.new(0, 5, 0, 0)
+                            textColorPlaceholder.Size = UDim2.new(1, -5, 1, 0)
+                            textColorPlaceholder.Font = Enum.Font.GothamBold
+                            textColorPlaceholder.PlaceholderText = placeholderText
+                            textColorPlaceholder.Text = ""
+                            textColorPlaceholder.TextSize = 14
+                            textColorPlaceholder.TextXAlignment = Enum.TextXAlignment.Left
+                            textColorPlaceholder.PlaceholderColor3 = getgenv().UIColor["Placeholder Text Color"]
+                            textColorPlaceholder.TextColor3 = getgenv().UIColor["Text Color"]
+                            textNSBoxLineeeee.Name = "TextNSBoxLineeeee"
+                            textNSBoxLineeeee.Parent = background2
+                            textNSBoxLineeeee.BackgroundTransparency = 1
+                            textNSBoxLineeeee.Position = UDim2.new(0, 0, 1, -2)
+                            textNSBoxLineeeee.Size = UDim2.new(1, 0, 0, 6)
+                            textNSBoxLineeeee.BackgroundColor3 = getgenv().UIColor["Box Highlight Color"]
+                            corner.CornerRadius = UDim.new(1, 0)
+                            corner.Parent = textNSBoxLineeeee
+
+                            textColorPlaceholder.Focused:Connect(function()
+                                TweenService
+                                    :Create(
+                                        textNSBoxLineeeee,
+                                        TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]),
+                                        { BackgroundTransparency = 0 }
+                                    )
+                                    :Play()
+                            end)
+
+                            if amount then
+                                textColorPlaceholder:GetPropertyChangedSignal("Text"):Connect(function()
+                                    if not tonumber(textColorPlaceholder.Text) then
+                                        textColorPlaceholder.PlaceholderText = placeholderText
+                                        textColorPlaceholder.Text = ""
+                                    end
+                                end)
+                            end
+
+                            textColorPlaceholder.FocusLost:Connect(function()
+                                TweenService
+                                    :Create(
+                                        textNSBoxLineeeee,
+                                        TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]),
+                                        { BackgroundTransparency = 1 }
+                                    )
+                                    :Play()
+
+                                if textColorPlaceholder.Text ~= "" then
+                                    onChange(textColorPlaceholder.Text)
+                                end
+                            end)
+
+                            local data = {}
+
+                            if fallback then
+                                textColorPlaceholder.Text = fallback
+                                onChange(fallback)
+                            end
+
+                            data.SetValue = function(value)
+                                textColorPlaceholder.Text = value
+                                onChange(value)
+                            end
+
+                            Library:RegisterOption({
+                                Title = option.Title,
+                                Default = fallback,
+                                Box = true,
+                                Page_Name = text,
+                                Section_Name = sectionName,
+                                FunctionCreate = data,
+                            }, onChange)
+
+                            return data
+                        end,
+                        CreateSlider = function(option, callback)
+                            local word = tostring(option.Title)
+                            local value = word or ""
+                            local amount = tonumber(option.Min)
+                            local entry = amount or 0
+                            local total = tonumber(option.Max)
+                            local item = total or 100
+                            local precise = option.Precise
+                            local extra = precise or false
+                            local offset = tonumber(option.Default)
+                            local result = offset or 0
+                            local onChange = callback or function() end
+                            local listener = onChange or function() end
+                            local panel = Instance.new("Frame")
+                            local sliderCorner = Instance.new("UICorner")
+                            local background1 = Instance.new("Frame")
+                            local sliderBGCorner = Instance.new("UICorner")
+                            local textColor = Instance.new("TextLabel")
+                            local sliderBar = Instance.new("Frame")
+                            local sliderButton = Instance.new("TextButton")
+                            local sliderBarCorner = Instance.new("UICorner")
+                            local data = Instance.new("Frame")
+                            local barCorner = Instance.new("UICorner")
+                            local background2 = Instance.new("Frame")
+                            local sliderbox = Instance.new("UICorner")
+                            local other = Instance.new("TextBox")
+                            panel.Name = value .. "buda"
+                            panel.Parent = frame
+                            panel.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+                            panel.BackgroundTransparency = 1
+                            panel.Position = UDim2.new(0, 0, 0.208333328, 0)
+                            panel.Size = UDim2.new(1, 0, 0, 50)
+                            sliderCorner.CornerRadius = UDim.new(0, 4)
+                            sliderCorner.Name = "SliderCorner"
+                            sliderCorner.Parent = panel
+                            background1.Name = "Background1"
+                            background1.Parent = panel
+                            background1.AnchorPoint = Vector2.new(0.5, 0.5)
+                            background1.Position = UDim2.new(0.5, 0, 0.5, 0)
+                            background1.Size = UDim2.new(1, -10, 1, 0)
+                            background1.BackgroundColor3 = getgenv().UIColor["Background 1 Color"]
+                            background1.BackgroundTransparency = getgenv().UIColor["Background 1 Transparency"]
+                            sliderBGCorner.CornerRadius = UDim.new(0, 4)
+                            sliderBGCorner.Name = "SliderBGCorner"
+                            sliderBGCorner.Parent = background1
+                            textColor.Name = "TextColor"
+                            textColor.Parent = background1
+                            textColor.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            textColor.BackgroundTransparency = 1
+                            textColor.Position = UDim2.new(0, 10, 0, 0)
+                            textColor.Size = UDim2.new(1, -10, 0, 25)
+                            textColor.Font = Enum.Font.GothamBlack
+                            textColor.Text = value
+                            textColor.TextSize = 14
+                            textColor.RichText = true
+                            textColor.TextXAlignment = Enum.TextXAlignment.Left
+                            textColor.TextColor3 = getgenv().UIColor["Text Color"]
+                            sliderBar.Name = "SliderBar"
+                            sliderBar.Parent = panel
+                            sliderBar.AnchorPoint = Vector2.new(0.5, 0.5)
+                            sliderBar.Position = UDim2.new(0.5, 0, 0.5, 14)
+                            sliderBar.Size = UDim2.new(0, 400, 0, 6)
+                            sliderBar.BackgroundColor3 = getgenv().UIColor["Background 2 Color"]
+                            sliderButton.Name = "SliderButton "
+                            sliderButton.Parent = sliderBar
+                            sliderButton.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            sliderButton.BackgroundTransparency = 1
+                            sliderButton.Size = UDim2.new(1, 0, 1, 0)
+                            sliderButton.Font = Enum.Font.GothamBold
+                            sliderButton.Text = ""
+                            sliderButton.TextColor3 = Color3.fromRGB(230, 230, 230)
+                            sliderButton.TextSize = 14
+                            sliderBarCorner.CornerRadius = UDim.new(1, 0)
+                            sliderBarCorner.Name = "SliderBarCorner"
+                            sliderBarCorner.Parent = sliderBar
+                            data.Name = "Bar"
+                            data.BorderSizePixel = 0
+                            data.Parent = sliderBar
+                            data.Size = UDim2.new(0, 0, 1, 0)
+                            data.BackgroundColor3 = getgenv().UIColor["Slider Line Color"]
+                            barCorner.CornerRadius = UDim.new(1, 0)
+                            barCorner.Name = "BarCorner"
+                            barCorner.Parent = data
+                            background2.Name = "Background2"
+                            background2.Parent = panel
+                            background2.AnchorPoint = Vector2.new(1, 0)
+                            background2.Position = UDim2.new(1, -10, 0, 5)
+                            background2.Size = UDim2.new(0, 150, 0, 25)
+                            background2.BackgroundColor3 = getgenv().UIColor["Background 2 Color"]
+                            sliderbox.CornerRadius = UDim.new(0, 4)
+                            sliderbox.Name = "Sliderbox"
+                            sliderbox.Parent = background2
+                            other.Name = "TextColor"
+                            other.Parent = background2
+                            other.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+                            other.BackgroundTransparency = 1
+                            other.Size = UDim2.new(1, 0, 1, 0)
+                            other.Font = Enum.Font.GothamBold
+                            other.Text = ""
+                            other.TextSize = 14
+                            other.TextColor3 = getgenv().UIColor["Text Color"]
+
+                            sliderButton.MouseEnter:Connect(function()
+                                TweenService
+                                    :Create(data, TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]), {
+                                        BackgroundColor3 = getgenv().UIColor["Slider Highlight Color"],
+                                    })
+                                    :Play()
+                            end)
+
+                            sliderButton.MouseLeave:Connect(function()
+                                TweenService
+                                    :Create(
+                                        data,
+                                        TweenInfo.new(getgenv().UIColor["Tween Animation 2 Speed"]),
+                                        { BackgroundColor3 = getgenv().UIColor["Slider Line Color"] }
+                                    )
+                                    :Play()
+                            end)
+
+                            local function handler(value)
+                                other.Text = value
+                                listener(tonumber(value))
+                            end
+
+                            if result then
+                                if result <= entry then
+                                    result = entry
+                                elseif item <= result then
+                                    result = item
+                                end
+
+                                data.Size = UDim2.new(1 - (item - result) / (item - entry), 0, 0, 6)
+                                handler(result)
+                            end
+
+                            local isEnabled = false
+                            local payload = nil
+                            local delay = 0
+
+                            sliderButton.InputBegan:Connect(function(input)
+                                if
+                                    input.UserInputType == Enum.UserInputType.MouseButton1
+                                    or input.UserInputType == Enum.UserInputType.Touch
+                                then
+                                    delay = tick()
+
+                                    input.Changed:Connect(function()
+                                        if input.UserInputState == Enum.UserInputState.End then
+                                            isEnabled = false
+                                            delay = 0
+                                        end
+                                    end)
+                                end
+                            end)
+
+                            sliderButton.InputEnded:Connect(function(input)
+                                if
+                                    input.UserInputType == Enum.UserInputType.MouseButton1
+                                    or input.UserInputType == Enum.UserInputType.Touch
+                                then
+                                    isEnabled = false
+                                    delay = 0
+                                end
+                            end)
+
+                            sliderButton.InputChanged:Connect(function(input)
+                                if
+                                    input.UserInputType == Enum.UserInputType.MouseMovement
+                                    or input.UserInputType == Enum.UserInputType.Touch
+                                then
+                                    payload = input
+                                end
+                            end)
+
+                            RunService.RenderStepped:Connect(function()
+                                if delay > 0 and tick() - delay >= 0 and not isEnabled then
+                                    isEnabled = true
+                                end
+
+                                if isEnabled and payload then
+                                    local value = extra
+                                            and tonumber(
+                                                string.format(
+                                                    "%.1f",
+                                                    (tonumber(item) - tonumber(entry)) / 400 * data.AbsoluteSize.X
+                                                        + tonumber(entry)
+                                                )
+                                            )
+                                        or math.floor(
+                                            (tonumber(item) - tonumber(entry)) / 400 * data.AbsoluteSize.X
+                                                + tonumber(entry)
+                                        )
+
+                                    pcall(function()
+                                        handler(value)
+                                    end)
+
+                                    data.Size = UDim2.new(
+                                        0,
+                                        math.clamp(payload.Position.X - data.AbsolutePosition.X, 0, 400),
+                                        0,
+                                        6
+                                    )
+                                end
+                            end)
+
+                            local function run(value)
+                                if tonumber(value) <= entry then
+                                    data.Size = UDim2.new(0, 0, 0, 6)
+                                    handler(entry)
+                                elseif item <= tonumber(value) then
+                                    data.Size = UDim2.new(0, item / item * 400, 0, 6)
+                                    handler(item)
+                                else
+                                    data.Size = UDim2.new(1 - (item - value) / (item - entry), 0, 0, 6)
+                                    handler(value)
+                                end
+                            end
+
+                            other.FocusLost:Connect(function()
+                                run(other.Text)
+                            end)
+
+                            local store = {
+                                SetValue = function(value)
+                                    run(value)
+                                end,
+                                GetText = function()
+                                    return textColor
+                                end,
+                            }
+
+                            Library:RegisterOption({
+                                Title = option.Title,
+                                Default = result,
+                                Slider = true,
+                                Min = entry,
+                                Max = item,
+                                Precise = extra,
+                                Page_Name = text,
+                                Section_Name = sectionName,
+                                FunctionCreate = store,
+                            }, listener)
+
+                            return store
+                        end,
+                    }
+                end,
+            }
+        end,
+    }
+end
+
+Library.CreateNoti({
+    Title = "UI Library",
+    Desc = "The UI automatically hides once executed.\nPress the button at the bottom-left of the screen to show the GUI.",
+    ShowTime = 10,
+}, true)
+
+return Library
